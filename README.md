@@ -63,7 +63,7 @@ npm run build && npm run e2e
 
 | Address | What it does |
 | --- | --- |
-| `/?seed=5` then **Open Shop** | Daily-mode run whose language starts with carrot and apple: replays the brief's 7-step control run (45 points after four orders, 2 apples + 1 carrot for customer 5). |
+| `/?seed=15` then **Open Shop** | Daily-mode run whose language starts with carrot and apple: replays the brief's 7-step control run (45 points after four orders, 2 apples + 1 carrot for customer 5). |
 | `/?scenario=step5` | Loads the brief's JSON "before" state (customer 5, 3 hearts, combo 4, 45 points, tray apple + carrot); press **Give** to see the "expected" state. |
 | `/?quantity=position` (or `rotation`, `repetition`, `marks`) | Forces how quantities are written, to inspect the four methods. |
 

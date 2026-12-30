@@ -26,7 +26,7 @@ describe('profile', () => {
     const p = play({ state: initialState() })
     p.send({ type: 'setLang', lang: 'ko' })
     p.send({ type: 'setSound', on: false })
-    p.send({ type: 'start', mode: 'daily', seed: 5, languageId: 'daily:2026-12-30' })
+    p.send({ type: 'start', mode: 'daily', seed: 15, languageId: 'daily:2026-12-30' })
     p.wait(TIMING.bubble)
     loseAfter(p, 9)
     const store = memoryStore()
@@ -50,9 +50,9 @@ describe('profile', () => {
 
   it('best is kept per language and overall; missing customers are counted', () => {
     const p = play({ state: initialState() })
-    p.send({ type: 'start', mode: 'daily', seed: 5, languageId: 'daily:a' }); p.wait(TIMING.bubble)
+    p.send({ type: 'start', mode: 'daily', seed: 15, languageId: 'daily:a' }); p.wait(TIMING.bubble)
     loseAfter(p, 4)
-    p.send({ type: 'start', mode: 'daily', seed: 5, languageId: 'daily:a' }); p.wait(TIMING.bubble)
+    p.send({ type: 'start', mode: 'daily', seed: 15, languageId: 'daily:a' }); p.wait(TIMING.bubble)
     loseAfter(p, 1)
     expect(p.run.results).toMatchObject({ served: 1, best: 4, newBest: false, missingForBest: 3 })
     p.send({ type: 'start', mode: 'new', seed: 99 }); p.wait(TIMING.bubble)

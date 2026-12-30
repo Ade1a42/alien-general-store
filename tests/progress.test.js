@@ -183,7 +183,7 @@ describe('merchant', () => {
     p.send({ type: 'buy', ware: 'magnifier' })
     expect(p.run.score).toBe(1000 - 50 - 75)
     expect(p.run.owned.magnifier).toBe(2)
-    p.send({ type: 'start', mode: 'daily', seed: 5 })
+    p.send({ type: 'start', mode: 'daily', seed: 15 })
     expect(p.run.bought.magnifier).toBe(0)
   })
 

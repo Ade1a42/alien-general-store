@@ -15,7 +15,7 @@ export const SCENARIOS = {
   },
   // one sale before Cashier: checks the title colours (bar and results)
   cashier: {
-    seed: 5,
+    seed: 15,
     shelf: ['carrot', 'apple'],
     customer: 8, lives: 3, combo: 0, score: 70,
     order: { carrot: 1 },
@@ -23,7 +23,7 @@ export const SCENARIOS = {
   },
   // a short patience bar, to watch a timeout without waiting 20 s
   timeout: {
-    seed: 5,
+    seed: 15,
     shelf: ['carrot', 'apple'],
     customer: 6, lives: 3, combo: 0, score: 50,
     order: { carrot: 1 },

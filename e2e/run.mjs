@@ -37,7 +37,7 @@ try {
     const tap = (sel) => (device.hasTouch ? page.tap(sel) : page.click(sel))
     const text = (sel) => page.textContent(sel).then((s) => s.trim())
 
-    await page.goto(`${BASE}/?seed=5`)
+    await page.goto(`${BASE}/?seed=15`)
     await tap('[data-action="daily"]')
     await wait(500)
     const serve = async (items) => { for (const i of items) await tap(`[data-item="${i}"]`); await tap('#giveBtn'); await wait(1800) }

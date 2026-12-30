@@ -17,15 +17,33 @@ const SHAPES = {
   tall: { straight: [[[5, 0], [5, 10]]], curved: [[[6, 0], [3.5, 5], [6, 10]]] },
 }
 
+// The six category families seen in the reference (40 new languages surveyed).
+// A sign is a stroke list, or { straight, curved } when the hands differ, or
+// { above, around, other } when its form depends on where it sits.
 const CATEGORY = {
-  bar: [[[3, 0], [3, 10], [8, 10]]],
-  hook: [[[1, 3], [5, 0], [9, 3], [9, 10]]],
-  fork: [[[1, 0], [1, 5], [9, 5], [9, 0]], [[5, 5], [5, 10]]],
   bowl: [[[0, 0], [1.5, 9], [8.5, 9], [10, 0]]],
   double: [[[3, 0], [3, 10]], [[7, 0], [7, 10]]],
-  corner: [[[0, 4], [0, 0], [10, 0], [10, 4]]],
-  arch: [[[0, 10], [0, 3], [5, 0], [10, 3], [10, 10]]],
+  // two separate halves, one on each side of the shape: [ ] or ( )
+  bracket: {
+    above: { straight: [[[0, 7], [0, 1], [2.5, 1]], [[7.5, 1], [10, 1], [10, 7]]], curved: [[[2.2, 1], [0.6, 2.6], [0.4, 5.6], [1.8, 8]], [[7.8, 1], [9.4, 2.6], [9.6, 5.6], [8.2, 8]]] },
+    other: { straight: [[[3, 0], [0, 0], [0, 10], [3, 10]], [[7, 0], [10, 0], [10, 10], [7, 10]]], curved: [[[2.5, 0], [0.6, 2], [0, 5], [0.6, 8], [2.5, 10]], [[7.5, 0], [9.4, 2], [10, 5], [9.4, 8], [7.5, 10]]] },
+  },
+  // a plain peak like the pointed shape sign; curved it becomes an arch.
+  // Around the shape it bows out like a roof so the shape fits underneath.
+  peak: {
+    around: { straight: [[[0, 10], [1.5, 5], [5, 0], [8.5, 5], [10, 10]]], curved: [[[0, 10], [0.5, 2], [5, 0], [9.5, 2], [10, 10]]] },
+    other: { straight: [[[0, 10], [5, 0], [10, 10]]], curved: [[[0, 10], [0.5, 2], [5, 0], [9.5, 2], [10, 10]]] },
+  },
   diamond: [[[5, 0], [10, 5], [5, 10], [0, 5], [5, 0]]],
+  // a closed frame: a rounded box when straight; curved, a ring beside or above
+  // the shape and a soft square around it
+  frame: { around: { straight: ['box'], curved: ['soft'] }, other: { straight: ['box'], curved: ['ring'] } },
+}
+
+function categoryStrokes(sign, hand, place) {
+  let c = CATEGORY[sign]
+  if (!Array.isArray(c) && c.other) c = c[place] ?? c.other
+  return Array.isArray(c) ? c : c[hand]
 }
 
 const spiral = Array.from({ length: 15 }, (_, i) => {
@@ -33,15 +51,20 @@ const spiral = Array.from({ length: 15 }, (_, i) => {
   return [5 + r * Math.cos(a), 5 + r * Math.sin(a)]
 })
 
+// a square spiral when straight; curved handwriting rounds it into a spiral
+const maze = [[1, 1], [9, 1], [9, 9], [1, 9], [1, 3], [7, 3], [7, 7], [3, 7], [3, 5]]
+
 const NUMBER = {
-  hand: [[[1, 10], [1, 1], [5, 5], [9, 1], [9, 10]], [[5, 5], [5, 9]]],
-  spiral: [spiral],
+  // a claw: a mitten-like body with uneven fingers on top, open at the bottom
+  hand: [[[2, 10], [1.5, 3], [2.5, 0.5], [3.5, 3], [5, 0], [6, 2.8], [7.4, 1], [8, 3.6], [8.6, 7], [7.6, 10]]],
+  spiral: { straight: [maze], curved: [spiral] },
   eye: [[[0, 5], [5, 1.5], [10, 5], [5, 8.5], [0, 5]], 'pupil'],
   cup: [[[1, 1], [2, 9], [8, 9], [9, 1]], [[0, 1], [10, 1]]],
   trident: [[[1, 1], [1, 5], [5, 7], [9, 5], [9, 1]], [[5, 0], [5, 10]]],
-  corner: [[[2, 0], [2, 9], [9, 9]], [[2, 4], [6, 4]]],
-  maze: [[[1, 1], [9, 1], [9, 9], [1, 9], [1, 3], [7, 3], [7, 7], [3, 7], [3, 5]]],
+  // a plain L; curved, its foot turns up a little
+  corner: { straight: [[[2, 0], [2, 10], [8, 10]]], curved: [[[2, 0], [2, 9], [3.5, 10], [7, 10], [8.5, 8]]] },
 }
+const numberStrokes = (sign, hand) => (Array.isArray(NUMBER[sign]) ? NUMBER[sign] : NUMBER[sign][hand])
 
 const JOINER = { zigzag: [[[0, 7], [2.5, 3], [5, 7], [7.5, 3], [10, 7]]], wave: [[[0, 6], [2.5, 3], [5, 6], [7.5, 9], [10, 6]]] }
 
@@ -67,6 +90,7 @@ const path = (d, colour, width = 3) =>
 function strokes(list, box, colour, curved, width) {
   const f = fit(box)
   return list.map((s) => {
+    if (s === 'box' || s === 'soft') return `<rect x="${n(box.x)}" y="${n(box.y)}" width="${n(box.w)}" height="${n(box.h)}" rx="${n(Math.min(box.w, box.h) * (s === 'soft' ? 0.42 : 0.3))}" fill="none" stroke="${colour}" stroke-width="${width ?? 3}" vector-effect="non-scaling-stroke"/>`
     if (s === 'ring') return `<ellipse cx="${n(box.x + box.w / 2)}" cy="${n(box.y + box.h / 2)}" rx="${n(box.w / 2)}" ry="${n(box.h / 2)}" fill="none" stroke="${colour}" stroke-width="${width ?? 3}" vector-effect="non-scaling-stroke"/>`
     if (s === 'pupil') { const [cx, cy] = f([5, 5]); return `<circle cx="${n(cx)}" cy="${n(cy)}" r="2.2" fill="${colour}"/>` }
     return path(strokePath(s.map(f), curved), colour, width)
@@ -92,14 +116,14 @@ export function wordGlyph(item, lang, ink = {}) {
   const place = PLACE[lang.categoryPlace]
   const shapeStrokes = SHAPES[shape][lang.hand]
   const shapeList = shapeStrokes === 'ring' ? ['ring'] : shapeStrokes
-  let categoryStrokes = CATEGORY[lang.categorySign[category]]
+  let catStrokes = categoryStrokes(lang.categorySign[category], lang.hand, lang.categoryPlace)
   // Around the shape, side strokes move out to the edges so the shape fits inside.
   if (lang.categoryPlace === 'around') {
     const out = (x) => (x < 5 ? x * 0.3 : x > 5 ? 10 - (10 - x) * 0.3 : x)
-    categoryStrokes = categoryStrokes.map((s) => s.map(([x, y]) => [out(x), y]))
+    catStrokes = catStrokes.map((s) => (typeof s === 'string' ? s : s.map(([x, y]) => [out(x), y])))
   }
   return (
-    `<g data-part="category">${strokes(categoryStrokes, place.category, ink.category ?? INK.fresh, curved)}</g>` +
+    `<g data-part="category">${strokes(catStrokes, place.category, ink.category ?? INK.fresh, curved)}</g>` +
     `<g data-part="shape">${strokes(shapeList, place.shape, ink.shape ?? INK.fresh, curved)}</g>`
   )
 }
@@ -122,7 +146,7 @@ export function numberGlyph(token, lang, ink = {}) {
   const box = q.method === 'rotation' ? { x: 8, y: 8, w: 24, h: 24 }
     : q.markPlace === 'beside' ? { x: 3, y: 8, w: 24, h: 26 } : { x: 8, y: 12, w: 24, h: 25 }
   const colour = token.turn !== undefined && q.method === 'rotation' ? (ink.quantity ?? INK.fresh) : INK.fresh
-  const base = strokes(NUMBER[q.sign], box, colour, curved, 2.8)
+  const base = strokes(numberStrokes(q.sign, lang.hand), box, colour, curved, 2.8)
   if (q.method === 'rotation') return `<g data-part="quantity" transform="rotate(${token.turn * 90} 20 20)">${base}</g>`
   return base + marks(token.marks, q.markStyle, q.markPlace, ink.quantity ?? INK.fresh)
 }

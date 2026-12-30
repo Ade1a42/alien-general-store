@@ -114,7 +114,7 @@ describe('update', () => {
 
   it('input waits while a customer comes in or leaves', () => {
     const p = play({ state: initialState() })
-    p.send({ type: 'start', mode: 'daily', seed: 5 })
+    p.send({ type: 'start', mode: 'daily', seed: 15 })
     p.add('carrot')
     expect(p.run.tray).toEqual([])
     p.wait(TIMING.bubble)
@@ -165,7 +165,7 @@ describe('update', () => {
     for (let i = 0; i < 3; i++) { p.add('carrot'); p.give() }
     p.toResults()
     expect(p.run.results).toMatchObject({ served: 1, best: 1, newBest: true })
-    p.send({ type: 'start', mode: 'daily', seed: 5 }); p.wait(300)
+    p.send({ type: 'start', mode: 'daily', seed: 15 }); p.wait(300)
     for (let i = 0; i < 3; i++) { p.add('apple'); p.give() }
     p.toResults()
     expect(p.run.results).toMatchObject({ served: 0, best: 1, newBest: false, missingForBest: 1 })

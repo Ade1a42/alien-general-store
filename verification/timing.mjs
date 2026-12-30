@@ -13,7 +13,7 @@ const games = {
     bubble: (m) => m.id === 'bubble' && /(^| )show( |$)/.test(m.cls),
   },
   ours: {
-    url: process.env.OURS ?? 'http://localhost:5179/?seed=5',
+    url: process.env.OURS ?? 'http://localhost:5179/?seed=15',
     open: '[data-action="daily"]',
     leave: (m) => m.id === 'customer' && m.cls.includes('away'),
     enter: (m) => m.id === 'customer' && !m.cls.includes('away') && !m.cls.includes('instant'),

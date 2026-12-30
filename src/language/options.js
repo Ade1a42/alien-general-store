@@ -17,8 +17,8 @@ export const QUANTITY = {
 }
 
 // Drawn sign families (src/view/glyphs.js). A language picks 4 category signs
-// and one number sign.
-export const CATEGORY_SIGNS = ['bar', 'hook', 'fork', 'bowl', 'double', 'corner', 'arch', 'diamond']
-export const NUMBER_SIGNS = ['hand', 'spiral', 'eye', 'cup', 'trident', 'corner', 'maze']
+// and one number sign (docs/FIX_LIST.md group 3: only families seen in the reference).
+export const CATEGORY_SIGNS = ['bowl', 'double', 'bracket', 'peak', 'diamond', 'frame'] // the six families seen
+export const NUMBER_SIGNS = ['hand', 'spiral', 'eye', 'cup', 'trident', 'corner'] // claw, spiral (square when straight), eye, cup, trident, L
 // Signs that look the same turned upside down can't carry a rotation.
-export const ROTATION_SAFE = ['hand', 'spiral', 'cup', 'trident', 'corner', 'maze']
+export const ROTATION_SAFE = ['hand', 'spiral', 'cup', 'trident', 'corner']

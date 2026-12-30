@@ -20,7 +20,7 @@ from its own seed mapping, which cannot be reproduced without its code). Differe
 ## How to repeat
 
 \`\`\`sh
-npx vite --port 5179 &                       # our build with ?seed=5 (daily language: carrot, apple)
+npx vite --port 5179 &                       # our build with ?seed=15 (daily language: carrot, apple)
 node verification/capture.mjs 480x720        # reference and ours, same states, same window
 node verification/diff.mjs 480x720           # difference maps (red = differing pixel, threshold 0)
 node verification/capture.mjs 375x812 && node verification/diff.mjs 375x812

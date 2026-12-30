@@ -6,7 +6,7 @@ import fs from 'node:fs'
 import { chromium } from 'playwright'
 
 const REFERENCE = 'https://html-classic.itch.zone/html/21071809/index.html'
-const OURS = process.env.OURS ?? 'http://localhost:5179/?seed=5'
+const OURS = process.env.OURS ?? 'http://localhost:5179/?seed=15'
 const [w, h] = (process.argv[2] ?? '480x720').split('x').map(Number)
 const DPR = 2
 const outDir = new URL(`./out/${w}x${h}/`, import.meta.url).pathname
