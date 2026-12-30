@@ -13,8 +13,9 @@ export function initialState(profile = createProfile()) {
 }
 
 // `languageId` names the language for records: 'daily' or '#<number>'.
-export function createRun({ mode, seed, quantity, languageId }) {
-  const language = createLanguage(seed, { kind: mode === 'daily' ? 'daily' : 'new', quantity })
+// `language` is for test scenarios only: it replaces the generated language.
+export function createRun({ mode, seed, quantity, languageId, language: given }) {
+  const language = given ?? createLanguage(seed, { kind: mode === 'daily' ? 'daily' : 'new', quantity })
   const clue = language.itemOrder[0]
   return {
     mode, // 'daily' | 'new'

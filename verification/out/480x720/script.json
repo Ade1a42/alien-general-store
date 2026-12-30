@@ -1,0 +1,239 @@
+{
+ "itemOrder": [
+  "bottle",
+  "flask",
+  "cocktail",
+  "carrot",
+  "apple",
+  "star",
+  "pearl",
+  "amethyst",
+  "aquamarine",
+  "sunflower",
+  "cactus",
+  "bamboo"
+ ],
+ "customers": {
+  "1": {
+   "order": [
+    {
+     "item": "bottle",
+     "qty": 1
+    }
+   ],
+   "score": 0,
+   "combo": 0,
+   "look": {
+    "eyes": 2,
+    "pupil": "#ff7a8a",
+    "robe": [
+     "#3e596e",
+     "#24425a"
+    ]
+   }
+  },
+  "2": {
+   "order": [
+    {
+     "item": "flask",
+     "qty": 1
+    }
+   ],
+   "score": 10,
+   "combo": 0,
+   "look": {
+    "eyes": 3,
+    "pupil": "#ff7a8a",
+    "robe": [
+     "#524471",
+     "#3a2a5e"
+    ]
+   }
+  },
+  "3": {
+   "order": [
+    {
+     "item": "bottle",
+     "qty": 2
+    }
+   ],
+   "score": 20,
+   "combo": 2,
+   "look": {
+    "eyes": 2,
+    "pupil": "#ffd166",
+    "robe": [
+     "#60446e",
+     "#4a2a5a"
+    ]
+   }
+  },
+  "4": {
+   "order": [
+    {
+     "item": "bottle",
+     "qty": 1
+    },
+    {
+     "item": "flask",
+     "qty": 1
+    }
+   ],
+   "score": 31,
+   "combo": 3,
+   "look": {
+    "eyes": 2,
+    "pupil": "#ff7a8a",
+    "robe": [
+     "#6e4455",
+     "#5a2a3e"
+    ]
+   }
+  },
+  "5": {
+   "order": [
+    {
+     "item": "flask",
+     "qty": 2
+    },
+    {
+     "item": "bottle",
+     "qty": 1
+    }
+   ],
+   "score": 45,
+   "combo": 4,
+   "look": {
+    "eyes": 3,
+    "pupil": "#7df0d6",
+    "robe": [
+     "#524471",
+     "#3a2a5e"
+    ]
+   }
+  },
+  "6": {
+   "order": [
+    {
+     "item": "bottle",
+     "qty": 1
+    },
+    {
+     "item": "flask",
+     "qty": 3
+    }
+   ],
+   "score": 58,
+   "combo": 0,
+   "look": {
+    "eyes": 2,
+    "pupil": "#7df0d6",
+    "robe": [
+     "#524471",
+     "#3a2a5e"
+    ]
+   }
+  },
+  "7": {
+   "order": [
+    {
+     "item": "cocktail",
+     "qty": 3
+    },
+    {
+     "item": "bottle",
+     "qty": 2
+    }
+   ],
+   "score": 76,
+   "combo": 2,
+   "look": {
+    "eyes": 3,
+    "pupil": "#b69cff",
+    "robe": [
+     "#6e4455",
+     "#5a2a3e"
+    ]
+   }
+  },
+  "8": {
+   "order": [
+    {
+     "item": "flask",
+     "qty": 2
+    },
+    {
+     "item": "cocktail",
+     "qty": 2
+    }
+   ],
+   "score": 95,
+   "combo": 3,
+   "look": {
+    "eyes": 3,
+    "pupil": "#ff7a8a",
+    "robe": [
+     "#47605a",
+     "#2e4a44"
+    ]
+   }
+  },
+  "9": {
+   "order": [
+    {
+     "item": "cocktail",
+     "qty": 2
+    }
+   ],
+   "score": 114,
+   "combo": 4,
+   "look": {
+    "eyes": 1,
+    "pupil": "#7df0d6",
+    "robe": [
+     "#60446e",
+     "#4a2a5a"
+    ]
+   }
+  },
+  "10": {
+   "order": [
+    {
+     "item": "cocktail",
+     "qty": 2
+    },
+    {
+     "item": "flask",
+     "qty": 2
+    }
+   ],
+   "score": 130,
+   "combo": 5,
+   "look": {
+    "eyes": 3
+   }
+  },
+  "11": {
+   "order": [
+    {
+     "item": "carrot",
+     "qty": 3
+    },
+    {
+     "item": "apple",
+     "qty": 2
+    }
+   ],
+   "score": 180,
+   "combo": 6,
+   "look": {
+    "eyes": 3,
+    "pupil": "#ffd166",
+    "robe": [
+     "#3e596e",
+     "#24425a"
+    ]
+   }
+  }
+ }
+}

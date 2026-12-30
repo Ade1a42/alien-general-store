@@ -1,76 +1,87 @@
 {
  "size": "375x812",
  "threshold": 0,
+ "visible": 16,
  "results": [
   {
    "state": "filled-tray",
    "width": 750,
    "height": 1624,
-   "differentPixels": 606778,
-   "percent": 49.82
+   "differentPixels": 321728,
+   "percent": 26.41,
+   "visiblePercent": 7.1
   },
   {
    "state": "first-order",
    "width": 750,
    "height": 1624,
-   "differentPixels": 598214,
-   "percent": 49.11
+   "differentPixels": 320204,
+   "percent": 26.29,
+   "visiblePercent": 7.04
   },
   {
    "state": "merchant",
    "width": 750,
    "height": 1624,
-   "differentPixels": 265095,
-   "percent": 21.76
+   "differentPixels": 243968,
+   "percent": 20.03,
+   "visiblePercent": 1.7
   },
   {
    "state": "mistake",
    "width": 750,
    "height": 1624,
-   "differentPixels": 588350,
-   "percent": 48.3
+   "differentPixels": 362944,
+   "percent": 29.8,
+   "visiblePercent": 7.87
   },
   {
    "state": "mixed-order",
    "width": 750,
    "height": 1624,
-   "differentPixels": 568479,
-   "percent": 46.67
+   "differentPixels": 237433,
+   "percent": 19.49,
+   "visiblePercent": 7.48
   },
   {
    "state": "restart",
    "width": 750,
    "height": 1624,
-   "differentPixels": 768103,
-   "percent": 63.06
+   "differentPixels": 283582,
+   "percent": 23.28,
+   "visiblePercent": 7.1
   },
   {
    "state": "results",
    "width": 750,
    "height": 1624,
-   "differentPixels": 650464,
-   "percent": 53.4
+   "differentPixels": 482648,
+   "percent": 39.63,
+   "visiblePercent": 10.1
   },
   {
    "state": "start",
    "width": 750,
    "height": 1624,
-   "differentPixels": 428945,
-   "percent": 35.22
+   "differentPixels": 265929,
+   "percent": 21.83,
+   "visiblePercent": 0.75
   },
   {
    "state": "success",
    "width": 750,
    "height": 1624,
-   "differentPixels": 590192,
-   "percent": 48.46
+   "differentPixels": 344610,
+   "percent": 28.29,
+   "visiblePercent": 7.46
   },
   {
    "state": "vip",
    "width": 750,
    "height": 1624,
-   "differentPixels": 629168,
-   "percent": 51.66
+   "differentPixels": 459822,
+   "percent": 37.75,
+   "visiblePercent": 9.2
   }
  ]
 }

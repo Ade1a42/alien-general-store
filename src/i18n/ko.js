@@ -49,6 +49,7 @@ export default {
   newTitle: '새 칭호!',
   newBest: '최고 기록 갱신!',
   newMark: '갱신!',
+  todayBest: '오늘 최고 {n}명', // daily mode, measured
   missingForBest: '오늘 최고 {best}명 · {n}명만 더!',
   earned: '번 돈',
   bestHere: '{lang} · 이 언어 최고 손님 {n}명',

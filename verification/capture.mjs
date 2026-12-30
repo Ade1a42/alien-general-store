@@ -1,12 +1,17 @@
 // Captures the same states in the reference game and in our build, at the
 // same window size and pixel ratio, for docs/TEST.md section 3.
+// The reference is played first; for every customer it records the order, score,
+// combo and look (eye count and colour, robe colour) from the rendered page. Ours
+// then plays `?scenario=reference` (the reference's language of 2026-12-30) with
+// that script, so both show the same orders and numbers (docs/FIX_LIST.md 24-26).
+// Looping animations are frozen at their start before every screenshot.
 // Usage: npx vite --port 5179 &   then   node verification/capture.mjs [480x720|375x812]
-// Output: verification/out/<size>/{reference,ours}/<state>.png and timeline.json
+// Output: verification/out/<size>/{reference,ours}/<state>.png, timeline.json, script.json
 import fs from 'node:fs'
 import { chromium } from 'playwright'
 
 const REFERENCE = 'https://html-classic.itch.zone/html/21071809/index.html'
-const OURS = process.env.OURS ?? 'http://localhost:5179/?seed=15'
+const OURS = process.env.OURS ?? 'http://localhost:5179/?scenario=reference'
 const [w, h] = (process.argv[2] ?? '480x720').split('x').map(Number)
 const DPR = 2
 const outDir = new URL(`./out/${w}x${h}/`, import.meta.url).pathname
@@ -43,18 +48,62 @@ const adapters = {
   },
 }
 
-async function run(name) {
+// The reference's names for shapes, and the rendered customer, in our terms.
+const SHAPE = { long: 'tall', round: 'round' }
+const ITEM = { drink: { tall: 'bottle', round: 'flask', pointed: 'cocktail' }, food: { tall: 'carrot', round: 'apple', pointed: 'star' },
+  gem: { round: 'pearl', pointed: 'amethyst', tall: 'aquamarine' }, plant: { round: 'sunflower', pointed: 'cactus', tall: 'bamboo' } }
+const ourItem = (cat, shape) => ITEM[cat]?.[SHAPE[shape] ?? 'pointed']
+const LOOK = `(() => {
+  const svg = document.querySelector('#customer svg'); if (!svg) return null
+  const hex = (c) => '#' + c.match(/\\d+/g).slice(0, 3).map((n) => (+n).toString(16).padStart(2, '0')).join('')
+  const circles = [...svg.querySelectorAll('circle')].map((c) => getComputedStyle(c).fill).filter((f) => f.startsWith('rgb'))
+  const count = {}; for (const f of circles) count[f] = (count[f] || 0) + 1
+  const [eye, eyes] = Object.entries(count).sort((x, y) => y[1] - x[1])[0] ?? []
+  // the robe is the biggest solid shape
+  const robe = [...svg.querySelectorAll('path,ellipse')].filter((e) => getComputedStyle(e).fill.startsWith('rgb'))
+    .map((e) => { const b = e.getBBox(); return { f: getComputedStyle(e).fill, area: b.width * b.height } })
+    .filter((x) => x.f.match(/\\d+/g).slice(0, 3).reduce((a, b) => a + +b, 0) > 60)
+    .sort((x, y) => y.area - x.area)[0]?.f
+  return { eyes: Math.min(3, Math.max(1, eyes || 2)), pupil: eye ? hex(eye) : undefined, robe: robe ? hex(robe) : undefined }
+})()`
+// stop every endless animation (breathing, blinking, lamp) at its start
+const freeze = (page) => page.evaluate(() => document.getAnimations().forEach((x) => {
+  if (x.effect?.getTiming?.().iterations === Infinity) { x.pause(); x.currentTime = 0 }
+}))
+const lighten = (hex, k) => '#' + [1, 3, 5].map((i) => Math.round(parseInt(hex.slice(i, i + 2), 16) * (1 - k) + 255 * k).toString(16).padStart(2, '0')).join('')
+
+async function run(name, script) {
   const a = adapters[name]
   const dir = `${outDir}${name}/`
   fs.mkdirSync(dir, { recursive: true })
   const browser = await chromium.launch({ channel: 'chrome' })
   const page = await browser.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: DPR })
+  if (script) await page.addInitScript((s) => { window.__referenceScript = s }, script)
   const wait = (ms) => page.waitForTimeout(ms)
   const t0 = Date.now()
   const timeline = []
+  const recorded = { customers: {} }
   const shot = async (state) => {
+    await freeze(page)
     await page.screenshot({ path: `${dir}${state}.png` })
     timeline.push({ state, ms: Date.now() - t0 })
+  }
+  // reference only: what this customer looks like and asks for, and the score so far
+  const record = async () => {
+    if (name !== 'reference') return
+    const n = Number((await page.textContent('#custNo').catch(() => '')).match(/\d+/)?.[0])
+    if (!n || recorded.customers[n]) return
+    const r = await page.evaluate(READER)
+    const look = await page.evaluate(LOOK)
+    const num = async (sel) => Number((await page.textContent(sel).catch(() => '0')).replace(/[^\d]/g, '')) || 0
+    recorded.customers[n] = {
+      order: r.order.every((o) => o.cat && o.shape) ? r.order.map((o) => ({ item: ourItem(o.cat, o.shape), qty: o.qty })) : undefined,
+      score: await num('#scoreBox'),
+      combo: await num('#combo'),
+      // a VIP keeps our gold robe and eyes; only the eye count is copied
+      look: look ? (n % 10 ? { eyes: look.eyes, pupil: look.pupil, ...(look.robe && { robe: [lighten(look.robe, 0.12), look.robe] }) } : { eyes: look.eyes }) : undefined,
+    }
+    recorded.itemOrder = (await page.$$eval('#shelf .item', (b) => b.map((x) => [x.dataset.cat, x.dataset.shape]))).map(([c, s]) => ourItem(c, s))
   }
   const press = async (sel) => {
     for (let k = 0; k < 4; k++) {
@@ -71,6 +120,7 @@ async function run(name) {
     if (await a.shopVisible(page)) return
     await page.waitForSelector('#bubble.show', { timeout: 5000 }).catch(() => {})
     await wait(300)
+    await record()
   }
 
   await page.goto(a.url, { waitUntil: 'domcontentloaded', timeout: 60000 })
@@ -78,6 +128,7 @@ async function run(name) {
   await shot('start')
   await a.open(page)
   await wait(1900)
+  await record()
   await shot('first-order')
   const [firstItem] = await a.order(page)
   await press(firstItem.sel)
@@ -104,6 +155,7 @@ async function run(name) {
   await a.leaveShop(page).catch(() => {})
   await next()
   while (!(await a.resultsVisible(page))) {
+    await record()
     for (let q = 0; q < 6; q++) await press(a.first())
     await page.click(a.give).catch(() => {})
     await wait(500)
@@ -117,6 +169,13 @@ async function run(name) {
   await browser.close()
   fs.writeFileSync(`${dir}timeline.json`, JSON.stringify({ size: `${w}x${h}`, dpr: DPR, date: new Date().toISOString(), timeline }, null, 1))
   console.log(name, 'captured', timeline.length, 'states')
+  return recorded
 }
 
-await Promise.all([run('reference'), run('ours')])
+// item order: what the reference unlocked, then the rest of the scenario's order
+const recorded = await run('reference')
+const base = ['bottle', 'flask', 'cocktail', 'carrot', 'apple', 'star', 'pearl', 'amethyst', 'aquamarine', 'sunflower', 'cactus', 'bamboo']
+const itemOrder = [...new Set([...(recorded.itemOrder ?? []).filter(Boolean), ...base])]
+const script = { itemOrder, customers: recorded.customers }
+fs.writeFileSync(`${outDir}script.json`, JSON.stringify(script, null, 1))
+await run('ours', script)

@@ -14,7 +14,7 @@ export const INK = {
 const SHAPES = {
   round: { straight: [[[3, 0], [8, 0], [10, 5], [8, 10], [3, 10], [0, 5], [3, 0]]], curved: 'ring' },
   pointed: { straight: [[[0, 10], [5, 0], [10, 10]]], curved: [[[0, 10], [2, 4], [5, 0], [8, 4], [10, 10]]] },
-  tall: { straight: [[[5, 0], [5, 10]]], curved: [[[6, 0], [3.5, 5], [6, 10]]] },
+  tall: { straight: [[[5, 0], [5, 10]]], curved: [[[4, 0], [6.5, 5], [4, 10]]] }, // curved bows to the right: )
 }
 
 // The six category families seen in the reference (40 new languages surveyed).

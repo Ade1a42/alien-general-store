@@ -38,7 +38,7 @@ export function mountApp(root, { dispatch, getExtra }) {
       <div id="patience"><div id="patienceFill"></div><i class="zone" style="left:33.3%"></i><i class="zone" style="left:66.6%"></i></div>
       <div id="bubble"></div>
       <div id="langTag"></div>
-      <div id="plus"></div><div id="sparks"></div><div id="banner"></div><div id="flash"></div>
+      <div id="plus"></div><div id="sparks"></div><div id="banner"></div>
     </div>
     <div id="coach"></div>
     <div id="trayBar"><div id="tray"></div>
@@ -99,10 +99,11 @@ export function mountApp(root, { dispatch, getExtra }) {
     const combo = run?.combo ?? 0
     if (changed('combo', [combo, L])) $('#combo').textContent = combo >= 2 ? t(L, 'combo', { n: combo }) : ''
     if (!fx.countingScore && !events.some((e) => e.type === 'served')) $('#scoreBox').textContent = fmt(run?.score ?? 0)
-    const prevBest = run ? state.profile.languages[run.languageId]?.best ?? 0 : 0
+    // once the run is over the header keeps showing the best from before it, as the reference does
+    const prevBest = run ? run.results?.previousBest ?? state.profile.languages[run.languageId]?.best ?? 0 : 0
     const best = $('#bestBox')
     if (run && prevBest > 0 && run.served > prevBest) { best.textContent = t(L, 'newBestBadge'); best.className = 'new' }
-    else { best.textContent = run && prevBest > 0 ? t(L, 'bestScore', { n: prevBest }) : ''; best.className = '' }
+    else { best.textContent = run && prevBest > 0 ? t(L, run.mode === 'daily' ? 'todayBest' : 'bestScore', { n: prevBest }) : ''; best.className = '' }
 
     // title bar and customer bar
     const title = run?.title ?? 0
@@ -133,8 +134,8 @@ export function mountApp(root, { dispatch, getExtra }) {
     } else if (changed('boardTitle', L) && run) {
       const tt = $('#board .title'); if (tt) tt.textContent = t(L, 'wordOfDay')
     }
-    if (run && changed('customer', [run.seed, run.customer, view.mood])) {
-      const look = lookOf(run.seed, run.customer, isVip(run.customer))
+    if (run && changed('customer', [run.seed, run.customer, run.look, view.mood])) {
+      const look = run.look ? { ...lookOf(run.seed, run.customer, isVip(run.customer)), ...run.look } : lookOf(run.seed, run.customer, isVip(run.customer))
       $('#customerArt').innerHTML = customerSvg(look, view.mood)
       $('#confused').style.color = eyeColour(look)
       $('#customer').classList.toggle('vip', isVip(run.customer))
@@ -229,7 +230,7 @@ export function mountApp(root, { dispatch, getExtra }) {
           <div class="small">${t(L, 'customersServed')}</div>
           <div class="rTitle" style="color:${titleColour(r.title)}">${badge(r.title, 19)} ${t(L, `title_${TITLES[r.title].id}`)}${r.newTitle ? ` <span class="good">${t(L, 'newTitle')}</span>` : ''}</div>
           ${ladder(r.title)}
-          ${beat ? `<div class="good">${t(L, 'newBest')}</div>` : r.newBest ? '' : `<div class="small">${t(L, 'missingForBest', { best: r.best, n: r.missingForBest })}</div>`}
+          ${beat ? `<div class="good">${t(L, 'newBest')}</div>` : r.newBest || !r.best ? '' : `<div class="small">${t(L, 'missingForBest', { best: r.best, n: r.missingForBest })}</div>`}
           <div>${t(L, 'earned')} ${coin('coin inline')} ${fmt(r.earned)}</div>
           <div class="bestHere">${t(L, 'bestHere', { lang: langName, n: r.best })}${beat ? ` <span class="good">${t(L, 'newMark')}</span>` : ''}</div>
           ${r.history ? `<div class="squares">${squaresText(r.history)}</div>` : ''}

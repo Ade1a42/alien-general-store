@@ -122,7 +122,7 @@ export function createEffects(root, view) {
           if (e.vip) {
             vipBanner = true
             banner(`${t(L, 'vipCleared', { n: state.run.customer })}<small>${t(L, 'vipTip', { n: 30 })}</small>`, 150)
-            replay($('#flash'), 'on')
+            later(150, () => replay($('#scene'), 'flash'))
           }
           break
         }
@@ -148,6 +148,7 @@ export function createEffects(root, view) {
           break
         case 'titleUp':
           banner(`${t(L, 'promoted')}<small>${t(L, `title_${e.title}`)}</small>`, vipBanner ? 1500 : 200)
+          later(vipBanner ? 1500 : 200, () => replay($('#scene'), 'flash'))
           replay($('.gauge'), 'flash')
           break
         case 'bought':

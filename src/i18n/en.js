@@ -15,6 +15,7 @@ export default {
   newBestBadge: '🏆 NEW',
   combo: '{n} combo',
   bestScore: 'Best {n}',
+  todayBest: "Today's best {n}", // daily mode, measured
   next: 'Next',
   more: '{n} more',
   topTitle: 'Top title!',

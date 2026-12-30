@@ -24,7 +24,7 @@ were measured by playing and looking at the running original (see `verification/
 git clone https://github.com/Ade1a42/alien-general-store.git
 cd alien-general-store
 PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 npm ci   # Playwright uses the installed Chrome, no download
-npm test                                    # 74 unit and scenario tests (Vitest)
+npm test                                    # 86 unit and scenario tests (Vitest)
 npm run build                               # production build into dist/
 npm run preview                             # serves dist/ at http://localhost:4173/
 ```
@@ -65,6 +65,7 @@ npm run build && npm run e2e
 | --- | --- |
 | `/?seed=15` then **Open Shop** | Daily-mode run whose language starts with carrot and apple: replays the brief's 7-step control run (45 points after four orders, 2 apples + 1 carrot for customer 5). |
 | `/?scenario=step5` | Loads the brief's JSON "before" state (customer 5, 3 hearts, combo 4, 45 points, tray apple + carrot); press **Give** to see the "expected" state. |
+| `/?scenario=reference` then **Open Shop** | The reference's daily language of 2026-12-30, for side-by-side screenshots; `verification/capture.mjs` also feeds it the recorded customers. |
 | `/?quantity=position` (or `rotation`, `repetition`, `marks`) | Forces how quantities are written, to inspect the four methods. |
 
 Normal play uses none of these: orders and languages are generated from the date or a random seed.
