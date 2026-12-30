@@ -13,9 +13,10 @@ const check = (ok, what) => {
   if (!ok) failures++
 }
 
-// start vite directly (not through npx) so killing it really stops the server
+// start vite directly (not through npx) so killing it really stops the server;
+// --bypass-lock lets it run beside a preview you already have open
 const vite = new URL('../node_modules/vite/bin/vite.js', import.meta.url).pathname
-const server = spawn(process.execPath, [vite, 'preview', '--port', String(PORT), '--strictPort'], { stdio: 'pipe' })
+const server = spawn(process.execPath, [vite, 'preview', '--port', String(PORT), '--strictPort', '--bypass-lock'], { stdio: 'pipe' })
 await new Promise((resolve, reject) => {
   server.stdout.on('data', (d) => { if (String(d).includes(String(PORT))) resolve() })
   server.on('exit', (code) => reject(new Error(`vite preview exited with ${code}`)))
@@ -40,7 +41,12 @@ try {
     await tap('[data-action="daily"]')
     await wait(500)
     const serve = async (items) => { for (const i of items) await tap(`[data-item="${i}"]`); await tap('#giveBtn'); await wait(1800) }
-    await serve(['carrot'])
+    // category, shape and marks turn green; the number word's base sign stays dark
+    const bubbleInks = () => page.$$eval('#bubble [data-kind="word"] *, #bubble [data-part] *', (els) => [...new Set(els.flatMap((e) => [e.getAttribute('stroke'), e.getAttribute('fill')]).filter((c) => c && c !== 'none'))])
+    await tap('[data-item="carrot"]'); await tap('#giveBtn')
+    await wait(150)
+    check((await bubbleInks()).join() === '#2f8f4e', `right answer: the whole order turns green (${await bubbleInks()})`)
+    await wait(1650)
     await serve(['apple'])
     await serve(['carrot', 'carrot'])
     await tap('[data-item="apple"]'); await tap('[data-item="carrot"]'); await tap('#clearBtn')
@@ -93,6 +99,27 @@ try {
       red: [...document.querySelectorAll('#bubble [data-part="quantity"] *')].some((e) => (e.getAttribute('stroke') || e.getAttribute('fill')) === '#d0453f'),
     }))
     check(s.hearts === '♥♥♡' && s.score === '45' && s.give && s.red, 'JSON step 5: 2 hearts, 45 points, Give off, a quantity in red')
+
+    // the title, its bar and the results title take the title's colour
+    await page.goto(`${BASE}/?scenario=cashier`)
+    await wait(200)
+    const colourOf = (sel, prop = 'color') => page.$eval(sel, (e, p) => getComputedStyle(e)[p], prop)
+    check(await colourOf('#titleName') === 'rgb(184, 169, 204)', 'Trainee title is lilac')
+    await tap('#giveBtn')
+    await wait(400)
+    check(await colourOf('#titleName') === 'rgb(125, 240, 214)' && await colourOf('#gaugeFill', 'backgroundColor') === 'rgb(125, 240, 214)', 'Cashier title and its bar are teal')
+    await wait(1600)
+    for (let i = 0; i < 3; i++) { await tap('[data-item="apple"]'); await tap('#giveBtn'); await wait(150) }
+    await wait(2600)
+    check(await colourOf('#results .rTitle') === 'rgb(125, 240, 214)', 'results: Cashier title is teal')
+
+    // a timed-out customer stays 1.4 s, then leaves
+    await page.goto(`${BASE}/?scenario=timeout`)
+    await wait(1500 + 700)
+    const stays = await page.$eval('#customer', (e) => !e.classList.contains('away'))
+    check(stays && (await text('#hearts')) === '♥♥♡' && await page.isVisible('#bubble.show'), 'timeout: one heart lost, the customer and its bubble are still there after 0.7 s')
+    await wait(850)
+    check(await page.$eval('#customer', (e) => e.classList.contains('away')), 'timeout: the customer is leaving at 1.55 s')
     check(errors.length === 0, `no page errors ${errors.join(' | ')}`)
     await context.close()
   }

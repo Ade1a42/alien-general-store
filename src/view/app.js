@@ -10,7 +10,7 @@ import { t } from '../i18n/index.js'
 import { translate } from '../language/translate.js'
 import { customerSvg, lookOf } from './art/customer.js'
 import { itemSvg } from './art/items.js'
-import { WARE_ICON, backShelves, badge, coin, lantern } from './art/scene.js'
+import { WARE_ICON, backShelves, badge, coin, lantern, titleColour } from './art/scene.js'
 import { createEffects } from './effects.js'
 import { INK, inkFor, tokenSvg, wordGlyph } from './glyphs.js'
 
@@ -109,6 +109,8 @@ export function mountApp(root, { dispatch, getExtra }) {
     const served = run?.served ?? 0
     if (changed('title', [title, served, L])) {
       $('#titleName').innerHTML = `${badge(title)}<span>${t(L, `title_${TITLES[title].id}`)}</span>`
+      $('#titleName').style.color = titleColour(title)
+      $('#gaugeFill').style.background = titleColour(title)
       const next = TITLES[title + 1]
       const from = TITLES[title].served
       $('#gaugeFill').style.width = next ? `${((served - from) / (next.served - from)) * 100}%` : '100%'
@@ -137,14 +139,15 @@ export function mountApp(root, { dispatch, getExtra }) {
     }
     if (run) {
       $('#langTag').textContent = run.mode === 'daily' ? t(L, 'dailyAlien') : t(L, 'languageN', { n: run.seed })
-      const showBubble = ['waiting', 'served'].includes(run.phase) || (run.phase === 'closing' && run.feedback)
-      if (changed('bubble', [run.order, run.feedback, run.known, run.magnified, run.customer, showBubble])) {
+      // a timed-out customer keeps its bubble and an empty bar until it leaves
+      const showBubble = ['waiting', 'served', 'timeout'].includes(run.phase) || (run.phase === 'closing' && run.feedback)
+      if (changed('bubble', [run.phase === 'served', run.order, run.feedback, run.known, run.magnified, run.customer, showBubble])) {
         const ink = run.phase === 'served' ? () => INK.green : inkFor(run)
         $('#bubble').innerHTML = translate(run.order, run.language).map((tk) =>
           `<span class="slot">${run.magnified && tk.kind === 'word' && (tk.copy ?? 0) === 0 ? `<span class="hint">${itemSvg(tk.item, 22)}</span>` : ''}${tokenSvg(tk, run.language, ink)}</span>`).join('')
       }
       $('#bubble').classList.toggle('show', showBubble)
-      const left = patienceLeft(run, state.t)
+      const left = run.phase === 'timeout' ? 0 : patienceLeft(run, state.t)
       $('#patience').classList.toggle('on', left !== null)
       if (left !== null) {
         const fill = $('#patienceFill')
@@ -218,7 +221,7 @@ export function mountApp(root, { dispatch, getExtra }) {
         <div class="scroll ovText">
           <span class="big">${fmt(r.served)}</span>
           <div class="small">${t(L, 'customersServed')}</div>
-          <div class="rTitle">${badge(r.title, 19)} ${t(L, `title_${TITLES[r.title].id}`)}${r.newTitle ? ` <span class="good">${t(L, 'newTitle')}</span>` : ''}</div>
+          <div class="rTitle" style="color:${titleColour(r.title)}">${badge(r.title, 19)} ${t(L, `title_${TITLES[r.title].id}`)}${r.newTitle ? ` <span class="good">${t(L, 'newTitle')}</span>` : ''}</div>
           ${ladder(r.title)}
           ${beat ? `<div class="good">${t(L, 'newBest')}</div>` : r.newBest ? '' : `<div class="small">${t(L, 'missingForBest', { best: r.best, n: r.missingForBest })}</div>`}
           <div>${t(L, 'earned')} ${coin('coin inline')} ${fmt(r.earned)}</div>

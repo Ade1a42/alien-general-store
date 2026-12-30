@@ -68,5 +68,7 @@ async function nativeShare() {
 
 const app = mountApp(root, { dispatch, getExtra: () => extra })
 app.render(state)
+// a scenario starts mid-run, so its customer has to walk in like any other
+if (scenario) app.effects([{ type: 'customerEnter', t: now(), customer: state.run.customer }], state)
 const frame = () => { dispatch({ type: 'tick' }); requestAnimationFrame(frame) }
 requestAnimationFrame(frame)

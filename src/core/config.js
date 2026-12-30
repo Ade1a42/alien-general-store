@@ -10,6 +10,8 @@ export const TIMING = {
   next: 1410, // next customer appears
   bubble: 250, // order bubble shows this long after the customer appears
   closing: 2200, // results appear after the last heart is lost
+  timeoutLeave: 1400, // timed-out customer starts to leave (from the deadline)
+  timeoutNext: 1700, // next customer after a timeout
 }
 
 export const POINTS = {

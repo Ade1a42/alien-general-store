@@ -129,8 +129,8 @@ export function createEffects(root, view) {
           replay($('#scene'), 'shake')
           setMood('angry', render, state)
           break
-        case 'timeout':
-          customer.classList.add('away')
+        case 'timeout': // the customer stays, cross, until it leaves 1.4 s later
+          setMood('angry', render, state)
           break
         case 'customerLeave':
           customer.classList.add('away')

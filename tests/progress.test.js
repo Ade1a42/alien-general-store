@@ -58,9 +58,19 @@ describe('patience and speed', () => {
     expect(p.run).toMatchObject({ lives: 2, combo: 0, tray: [], phase: 'timeout' })
     expect(p.run.history.at(-1)).toBe('lost')
     expect(p.events.at(-1)).toMatchObject({ type: 'timeout' })
-    p.wait(TIMING.next + TIMING.bubble)
+    p.wait(TIMING.timeoutNext + TIMING.bubble)
     expect(p.run.customer).toBe(7)
     expect(p.run.missed.map((m) => m.customer)).toEqual([6])
+  })
+
+  it('a timed-out customer leaves 1.4 s after the deadline, the next one comes at 1.7 s (measured)', () => {
+    const p = play()
+    for (let i = 0; i < 5; i++) serve(p)
+    const { deadline } = p.run.patience
+    p.wait(p.run.patience.total)
+    p.wait(TIMING.timeoutNext)
+    const at = (type) => p.events.find((e) => e.type === type && e.t >= deadline)?.t - deadline
+    expect([at('timeout'), at('customerLeave'), at('customerEnter')]).toEqual([0, 1400, 1700])
   })
 
   it('the bar keeps running after a mistake', () => {
@@ -146,7 +156,7 @@ describe('unlocks, titles, VIP', () => {
     expect(p.run.customer).toBe(10)
     p.wait(p.run.patience.total)
     expect(p.run.phase).toBe('timeout')
-    p.wait(TIMING.next)
+    p.wait(TIMING.timeoutNext)
     expect(p.state.screen).toBe('merchant')
   })
 })

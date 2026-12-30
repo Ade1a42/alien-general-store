@@ -20,8 +20,10 @@ export const coin = (cls = 'coin') => `<svg class="${cls}" viewBox="0 0 20 20" w
   <path d="M8 6.5 L12 6.5 M10 6.5 L10 13.5 M8 13.5 L12 13.5" stroke="#9a5a10" stroke-width="1.6" stroke-linecap="round"/>
 </svg>`
 
-// One badge colour per title (trainee .. legendary).
-const BADGE = ['#b8a9cc', '#7df0d6', '#7df0d6', '#f2a33a', '#f2a33a', '#c49bff']
+// One colour per title (trainee .. legendary), measured on the reference; the
+// badge, the title name and its progress bar all use it.
+const BADGE = ['#b8a9cc', '#7df0d6', '#8fd16a', '#ffd166', '#ff9b5a', '#d69cff']
+export const titleColour = (title) => BADGE[title]
 export const badge = (title, size = 14) => `<svg class="badge" viewBox="0 0 14 14" width="${size}" height="${size}">
   ${title === 5
     ? `<path d="M7 1 L12.2 4 L12.2 10 L7 13 L1.8 10 L1.8 4 Z" fill="${BADGE[title]}"/>`

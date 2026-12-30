@@ -155,9 +155,10 @@ function nextCustomer(run, t, emit) {
 // The customer leaves after a success, timeout or pass; the next one (or the
 // merchant after every 10th customer) follows on the measured schedule.
 function depart(run, phase, t) {
+  const late = phase === 'timeout'
   run.phase = phase
-  run.at = t + TIMING.leave
-  run.leftAt = t + TIMING.next
+  run.at = t + (late ? TIMING.timeoutLeave : TIMING.leave)
+  run.leftAt = t + (late ? TIMING.timeoutNext : TIMING.next)
 }
 
 function openShop(s, t, emit) {
