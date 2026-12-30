@@ -4,9 +4,19 @@ An independent implementation of the browser game
 [Alien General Store](https://lemon-paper.itch.io/alien-general-store): read the orders of alien
 customers in their own language, fill the tray and serve them before their patience runs out.
 
-Written from scratch in vanilla JavaScript with Vite. All code, SVG art and sound are our own;
-the original's files were never opened or copied. Behaviour, layout, colours, timings and text
-were measured by playing and looking at the running original (see `verification/`).
+Written from scratch in vanilla JavaScript with Vite. All code, SVG art and sound are our own.
+
+How the original was studied: it was played by hand and by browser scripts (Playwright, Chrome),
+and the **running page was inspected**: screenshots, visible text, element names and classes, element
+sizes and positions, computed styles (colours, gradients, animation names and durations), and the
+rendered sign shapes, which the capture script compares in memory to read an order and play it
+(`verification/lib/reference-reader.js`). The original's script, image and sound files were not
+opened, saved or copied; nothing of its markup, art or code is in this repository. Screenshots of
+the original are kept in `verification/out/*/reference/` for the comparison the brief asks for.
+
+**Status: not finished.** The rules, flow, timings, layout and text follow the original, but the
+images are not identical (own art) and some details are estimates. Every known difference is listed
+in [`verification/REPORT.md`](verification/REPORT.md).
 
 ## Tool versions (checked)
 

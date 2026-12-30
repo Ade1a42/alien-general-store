@@ -23,7 +23,9 @@ The built game has **no runtime dependencies**.
 
 ## The original game
 
-Measurements (layout boxes, computed colours, timings, rules, visible text) were taken by playing
-the original at https://lemon-paper.itch.io/alien-general-store in Chrome. Its script, image and
-sound files were never opened or copied. Screenshots of the original in `verification/out/*/reference/`
+Measurements were taken by playing the original at https://lemon-paper.itch.io/alien-general-store
+in Chrome and inspecting the running page: element names, sizes and positions, computed styles
+(colours, gradients, animation names and durations), timings, rules, visible text, and the rendered
+sign shapes (compared in memory by the capture script to play the game). Its script, image and sound
+files were not opened, saved or copied. Screenshots of the original in `verification/out/*/reference/`
 are captures made for the comparison the brief asks for (docs/TEST.md, section 5).
