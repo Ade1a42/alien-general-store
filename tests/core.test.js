@@ -6,7 +6,7 @@ import { makeOrder } from '../src/core/orders.js'
 import { update } from '../src/core/reducer.js'
 import { stream } from '../src/core/rng.js'
 import { orderPoints } from '../src/core/score.js'
-import { initialState, startShelf } from '../src/core/state.js'
+import { initialState } from '../src/core/state.js'
 import { feedback, matches } from '../src/core/validate.js'
 
 const order = (o) => Object.entries(o).map(([item, qty]) => ({ item, qty }))
@@ -68,14 +68,6 @@ describe('orders', () => {
     const r = stream(3)
     for (let c = 6; c < 500; c++) expect(makeOrder(c, ['x', 'y'], r).length).toBeLessThanOrEqual(2)
   })
-
-  it('the first two shelf items share a category', () => {
-    for (let seed = 0; seed < 200; seed++) {
-      const [a, b] = startShelf(seed)
-      expect(a).not.toBe(b)
-      expect(ITEMS[a].category).toBe(ITEMS[b].category)
-    }
-  })
 })
 
 describe('update', () => {
@@ -122,7 +114,7 @@ describe('update', () => {
 
   it('input waits while a customer comes in or leaves', () => {
     const p = play({ state: initialState() })
-    p.send({ type: 'start', mode: 'daily', seed: 4 })
+    p.send({ type: 'start', mode: 'daily', seed: 5 })
     p.add('carrot')
     expect(p.run.tray).toEqual([])
     p.wait(TIMING.bubble)
@@ -173,7 +165,7 @@ describe('update', () => {
     for (let i = 0; i < 3; i++) { p.add('carrot'); p.give() }
     p.toResults()
     expect(p.run.results).toMatchObject({ served: 1, best: 1, newBest: true })
-    p.send({ type: 'start', mode: 'daily', seed: 4 }); p.wait(300)
+    p.send({ type: 'start', mode: 'daily', seed: 5 }); p.wait(300)
     for (let i = 0; i < 3; i++) { p.add('apple'); p.give() }
     p.toResults()
     expect(p.run.results).toMatchObject({ served: 0, best: 1, newBest: false, missingForBest: 1 })

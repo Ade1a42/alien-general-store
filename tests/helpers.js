@@ -2,8 +2,8 @@ import { TIMING } from '../src/core/config.js'
 import { update } from '../src/core/reducer.js'
 import { initialState } from '../src/core/state.js'
 
-// Seed 4 starts with carrot then apple: the brief's control run (docs/TEST.md 2).
-export const CONTROL_SEED = 4
+// Daily seed 5: the language starts with carrot then apple, the brief's control run (docs/TEST.md 2).
+export const CONTROL_SEED = 5
 
 // Drives the pure core with a fake clock and keeps every event.
 export function play({ seed = CONTROL_SEED, mode = 'daily', state } = {}) {

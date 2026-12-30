@@ -3,6 +3,7 @@ import { makeOrder } from './orders.js'
 import { stream } from './rng.js'
 import { orderPoints } from './score.js'
 import { createRun, giveEnabled } from './state.js'
+import { partKeys } from '../language/translate.js'
 import { feedback, matches } from './validate.js'
 
 // update(state, action) -> { state, events }. Pure: the old state is never changed.
@@ -22,7 +23,7 @@ export function update(state, action) {
       break
 
     case 'start':
-      s.run = createRun({ mode: action.mode, seed: action.seed })
+      s.run = createRun(action)
       s.screen = 'shop'
       emit('runStart', t, { mode: action.mode, seed: s.run.seed })
       nextCustomer(s.run, t, emit)
@@ -99,6 +100,7 @@ function succeed(s, tray, t, emit) {
   run.served += 1
   run.feedback = null
   run.history.push(run.retried ? 'retry' : 'first')
+  for (const g of run.order) for (const k of partKeys(g.item)) if (!run.known.includes(k)) run.known.push(k)
   run.phase = 'served'
   run.at = t + TIMING.leave
   run.leftAt = t + TIMING.next

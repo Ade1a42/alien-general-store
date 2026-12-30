@@ -5,7 +5,7 @@ import { giveEnabled, initialState } from '../src/core/state.js'
 import { SCENARIOS, applyScenario } from '../src/dev/scenarios.js'
 
 // docs/TEST.md section 2, "Контрольное прохождение", step by step.
-describe('control run (seed 4)', () => {
+describe('control run (seed 5)', () => {
   const p = play()
 
   it('1: one carrot is accepted, the next order comes', () => {

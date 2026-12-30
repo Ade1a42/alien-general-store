@@ -11,6 +11,8 @@ const now = () => performance.now()
 
 // `?seed=N` fixes the daily seed so a run can be repeated; normal play uses the date.
 const daySeed = () => (params.has('seed') ? Number(params.get('seed')) : dailySeed())
+// `?quantity=position|rotation|repetition|marks` forces how quantities are written (testing).
+const quantity = params.get('quantity') ?? undefined
 
 let state = initialState()
 const scenario = SCENARIOS[params.get('scenario')]
@@ -29,8 +31,8 @@ root.addEventListener('pointerdown', (e) => {
 })
 root.addEventListener('click', (e) => {
   const action = e.target.closest('[data-action]')?.dataset.action
-  if (action === 'daily' || action === 'again') dispatch({ type: 'start', mode: 'daily', seed: daySeed() })
-  if (action === 'new') dispatch({ type: 'start', mode: 'new', seed: randomSeed() })
+  if (action === 'daily' || action === 'again') dispatch({ type: 'start', mode: 'daily', seed: daySeed(), quantity })
+  if (action === 'new') dispatch({ type: 'start', mode: 'new', seed: randomSeed(), quantity })
   if (action === 'clear') dispatch({ type: 'clear' })
   if (action === 'give') dispatch({ type: 'give' })
 })

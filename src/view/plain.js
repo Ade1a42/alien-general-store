@@ -1,9 +1,10 @@
 // Temporary plain screen (stage 1). It only reads the state and dispatches actions;
 // the real SVG screen replaces it in stage 5.
 import { giveEnabled } from '../core/state.js'
+import { translate } from '../language/translate.js'
+import { INK, inkFor, tokenSvg, wordGlyph } from './glyphs.js'
 
 const words = (order) => order.map((g) => `${g.qty} × ${g.item}`).join(' + ')
-const colour = (c) => (c ? ` style="color:${c === 'green' ? '#3c3' : '#f55'}"` : '')
 
 export function renderPlain(root, state) {
   const run = state.run
@@ -28,15 +29,18 @@ export function renderPlain(root, state) {
       <button data-action="new">New language</button>`
     return
   }
-  const fb = run.feedback
-  const order = run.phase === 'entering' ? '…' : run.order.map((g, i) => {
-    const f = fb?.[i]
-    return `<span${colour(f?.quantity)}>${g.qty} ×</span> <span${colour(f?.category)}>${g.item}</span>`
-  }).join(' + ')
+  const lang = run.language
+  const bubble = run.phase === 'entering' ? '…'
+    : translate(run.order, lang).map((tk) => tokenSvg(tk, lang, inkFor(run))).join('')
+  const board = run.clues.map((item) =>
+    `<span class="clue"><svg class="glyph" viewBox="0 0 40 40" width="32" height="32">${wordGlyph(item, lang, { category: INK.known, shape: INK.known })}</svg> = ${item}</span>`).join(' ')
+  const hint = run.customer === 1 ? 'Give the item shown on the sign' : run.customer === 2 ? 'The symbols look like the items' : ''
   root.innerHTML = `
     <p>Score <b>${run.score}</b> · ${'♥'.repeat(run.lives)}${'♡'.repeat(3 - run.lives)} · Combo ${run.combo}</p>
-    <p>Customer ${run.customer} · Served ${run.served} · ${run.mode} seed ${run.seed} · ${run.phase}</p>
-    <h2>Order: ${order}</h2>
+    <p>Customer ${run.customer} · Served ${run.served} · ${run.phase} · ${run.mode === 'daily' ? 'Daily Alien' : 'Language ' + run.languageId}</p>
+    <p class="board">Word of the day: ${board}</p>
+    <div class="bubble" data-test="bubble">${bubble}</div>
+    <p class="hint">${hint}</p>
     <p>Tray: [${run.tray.join(', ')}]</p>
     <p>${run.shelf.map((id) => `<button data-item="${id}">${id}</button>`).join(' ')}</p>
     <p>
