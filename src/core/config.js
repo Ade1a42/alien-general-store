@@ -30,6 +30,7 @@ export const KIND_BANDS = [
 
 export const VIP_EVERY = 10
 export const PATIENCE_FROM = 6 // first customer with a patience bar
+export const RUSH_HOUR_AT = 31 // "RUSH HOUR" banner; patience starts its slower decline here
 
 // Shelf size by customers served; each step after the first completes a category.
 export const SHELF_STEPS = [

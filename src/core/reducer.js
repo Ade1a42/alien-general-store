@@ -1,4 +1,4 @@
-import { LIVES, MAX_TRAY, TIMING, TITLES } from './config.js'
+import { LIVES, MAX_TRAY, RUSH_HOUR_AT, TIMING, TITLES } from './config.js'
 import { cannotBuy, priceOf } from './merchant.js'
 import { makeOrder } from './orders.js'
 import { isVip, patienceMs, shelfSize, speedPoints, titleIndex } from './progress.js'
@@ -76,6 +76,30 @@ export function update(state, action) {
       useWare(s, action.ware, t, emit)
       break
 
+    // Interface language. On the results screen it goes back to the start screen
+    // (the reference does this; the results are gone).
+    case 'setLang':
+      if (s.profile.uiLang === action.lang) break
+      s.profile = { ...s.profile, uiLang: action.lang }
+      if (s.screen === 'results' || s.screen === 'share') s.screen = 'start'
+      emit('profileChanged', t, { profile: s.profile })
+      break
+
+    // Sound only changes volume; the game itself is not affected.
+    case 'setSound':
+      s.profile = { ...s.profile, sound: action.on }
+      emit('sound', t, { on: action.on })
+      emit('profileChanged', t, { profile: s.profile })
+      break
+
+    case 'share':
+      if (s.screen === 'results') s.screen = 'share'
+      break
+
+    case 'back':
+      if (s.screen === 'share') s.screen = 'results'
+      break
+
     default:
       throw new Error(`unknown action ${action.type}`)
   }
@@ -124,6 +148,7 @@ function nextCustomer(run, t, emit) {
   run.phase = 'entering'
   run.at = t + TIMING.bubble
   emit('customerEnter', t, { customer: run.customer, vip: isVip(run.customer) })
+  if (run.customer === RUSH_HOUR_AT) emit('rushHour', t)
 }
 
 // The customer leaves after a success, timeout or pass; the next one (or the
@@ -152,7 +177,7 @@ function succeed(s, tray, t, emit) {
   })
   run.score += points
   run.earned += points
-  run.history.push(run.retried ? 'retry' : 'first')
+  run.history.push(run.retried ? 'retry' : isVip(run.customer) ? 'vip' : 'first')
   learn(run)
   depart(run, 'served', t)
   emit('served', t, { points, combo: run.combo, tray, vip: isVip(run.customer) })
@@ -269,7 +294,8 @@ function finish(s, t, emit) {
     title: run.title,
     newTitle,
     best: Math.max(lang.best, run.served),
-    newBest,
+    previousBest: lang.best,
+    newBest, // "New best!" is only shown when an earlier record was beaten (previousBest > 0)
     missingForBest: newBest ? 0 : lang.best - run.served,
     mode: run.mode,
     languageId: run.languageId,

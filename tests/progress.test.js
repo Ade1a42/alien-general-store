@@ -217,3 +217,12 @@ describe('results', () => {
     expect(fresh.run.results.history).toBe(null)
   })
 })
+
+describe('rush hour', () => {
+  it('the banner event comes with customer 31', () => {
+    const p = play()
+    while (p.run.customer < 31) serve(p)
+    expect(p.events.filter((e) => e.type === 'rushHour').map((e) => e.t)).toHaveLength(1)
+    expect(p.events.find((e) => e.type === 'rushHour').t).toBe(p.events.findLast((e) => e.type === 'customerEnter' && e.customer === 31).t)
+  })
+})

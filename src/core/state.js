@@ -45,7 +45,7 @@ export function createRun({ mode, seed, quantity, languageId }) {
     magnified: false, // the Magnifier is showing this order as pictures
     bought: { magnifier: 0, hourglass: 0, pass: 0, potion: 0 },
     owned: { magnifier: 0, hourglass: 0, pass: 0 },
-    history: [], // per customer: 'first' | 'retry' | 'lost'
+    history: [], // per customer: 'first' | 'vip' (VIP, first try) | 'retry' | 'lost'
     missed: [], // customers failed at least once: { customer, order }
     results: null,
   }
