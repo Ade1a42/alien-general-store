@@ -7,6 +7,7 @@ import { drawShareCard } from './adapters/share.js'
 import { loadProfile, saveProfile } from './adapters/storage.js'
 import { SCENARIOS, applyScenario } from './dev/scenarios.js'
 import { mountApp } from './view/app.js'
+import { createSound } from './audio/index.js'
 
 const root = document.querySelector('#app')
 const params = new URLSearchParams(location.search)
@@ -47,7 +48,13 @@ function dispatch(action) {
   if (state.screen === 'share' && !extra.shareImage) extra.shareImage = drawShareCard(shareCard(state.run), state.profile.uiLang)
   if (state.screen !== 'share') extra = {}
   app.render(state)
-  if (out.events.length) app.effects(out.events, state)
+  if (out.events.length) { app.effects(out.events, state); sound.play(out.events, state) }
+}
+
+// Audio may only start after a user gesture; the first one also starts the music.
+const sound = createSound()
+for (const type of ['pointerdown', 'keydown']) {
+  addEventListener(type, () => sound.gesture(state.profile.sound), { capture: true })
 }
 
 // The system share sheet, where the browser has one; Save image works everywhere.
