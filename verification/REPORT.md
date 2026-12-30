@@ -6,19 +6,31 @@ Reference: https://lemon-paper.itch.io/alien-general-store (game frame
 
 **Status: not finished, not a 1:1 match.** Rules, flow, timings, layout and text follow the
 reference closely and are tested. The images still differ: the art (customers, items, jars, signs) is
-our own, as the brief requires. Every remaining difference is listed below.
+our own, as the brief requires. Every known difference is listed below.
+
+[Project README](../README.md) · [All screenshots](SCREENSHOTS.md) · [Test results](TEST_RESULTS.md) ·
+[Known differences](#known-differences)
 
 ## How to repeat
 
 ```sh
-npx vite --port 5179 &                       # our dev build
-node verification/capture.mjs 480x720        # reference first, then ours with its recorded script
-node verification/diff.mjs 480x720           # difference maps (red = any differing pixel)
-node verification/capture.mjs 375x812 && node verification/diff.mjs 375x812
-node verification/timing.mjs                 # timeline after one successful Give, both games
-node verification/motion.mjs                 # frame-by-frame motion, both games
-node verification/report.mjs                 # this file
+npx vite --port 5179
 ```
+
+Then, in a second terminal:
+
+```sh
+node verification/capture.mjs 480x720
+node verification/diff.mjs 480x720
+node verification/capture.mjs 375x812
+node verification/diff.mjs 375x812
+node verification/timing.mjs
+node verification/motion.mjs
+node verification/report.mjs
+```
+
+The capture plays the original first, then ours with the same recorded script. In the difference
+maps, red marks every pixel that differs. `timing.mjs` and `motion.mjs` measure both games.
 
 Both games are played the same way: Open Shop, serve customers 1–4, give one of each to customer 5
 (a mistake), retry, serve up to the VIP, open the merchant, lose all hearts, Open again.
@@ -134,7 +146,7 @@ uses C D E G A from C5 to G6 (which note comes when is not known, ours picks at 
 sound plays 1.1 s after the Give that unlocks items.
 
 Other animations use the measured durations and easings from docs/REFERENCE_NOTES.md section 10
-(customer 0.3 s, bubble 0.2 s, sign parts 0.45 s, breathing 3.6 s, blink 4 s, item press 0.25 s,
+(customer 0.3 s, bubble 0.2 s, breathing 3.6 s, blink 4 s, item press 0.25 s,
 tray drop 0.22 s, fly 0.45 s, "+N" 1 s, combo 0.35 s, shake 0.3 s, sparks 0.8 s, flash 0.5 s,
 banner 1.8 s with VIP +0.15 s / title +0.2 s or +1.5 s, gauge 0.5 s, new item 0.5 s, lantern 4 s,
 lamp 3.2 s). They were not compared frame by frame.
@@ -159,26 +171,23 @@ lamp 3.2 s). They were not compared frame by frame.
 
 ## Known differences
 
-| # | Screen / action | Reference | Ours | Why |
-| --- | --- | --- | --- | --- |
-| 1 | Every screen | Its own drawings | Own SVG drawings (customers, items, jars, signs) | The brief forbids copying the original's art |
-| 2 | Daily mode | Its language of the day | Our language of the day (the comparison uses `?scenario=reference`) | Seed mapping unknown without its code |
-| 3 | New language | Quantity by marks only (50 languages checked) | Marks, plus position, rotation and repetition (30 % of new languages) | TEST.md asks for all four; daily mode uses marks only |
-| 4 | Reload | Sound comes back on | Sound setting is saved | TEST.md asks to save settings |
-| 5 | Score count-up | see the motion table | within one frame | Easing fitted frame by frame |
-| 6 | Music | Its melody rule | Chord tones an octave up, chance per beat | Melody rule and filter frequencies not measurable |
-| 7 | "Sound off" label | not verified | "Sound off" / Korean falls back to English | Could not read the label in the reference |
-| 8 | Results, not best, new language | wording not seen | "Today's best N · N to go!" for every mode | Only the daily wording was captured |
-| 9 | Customers | More body shapes and colours | 6 robes × 1–3 eyes × 6 accessories; size, eye band and eye spacing measured | Own design |
-| 12 | Signs | Thicker, rounder strokes | Same families and placements, thinner strokes | Own drawings |
-| 13 | Gem and plant signs in the comparison | not visible in the captured moments | placeholders (bracket, peak) | Never shown before results |
-| 14 | Peak placed around the shape | not seen in 76 languages | a bowed roof over the shape | Not observed |
-| 15 | Fly of the sold item | ends at about 0.4 s | ends within one frame; the path's easing is estimated | Path not compared point by point |
-| 16 | Sounds | its recipes | synthesised from the measured recipes (docs/REFERENCE_NOTES.md section 11); voice tunes, music level and melody notes and the new-item timing checked on the video | Other effects not yet compared with the recording |
-| 17 | Voice of carrot, apple, star, gems, plants | never heard | guessed tunes | Not in the recording |
-| 18 | Melody order | its own rule | random notes from C D E G A, C5–G6 | Rule not measurable |
-| 10 | Hidden elements | `#notebook`, `#receipt`, `#tier`, `#subtitle` exist but never showed | Not built | Never visible in any captured state |
-| 11 | Recordings | Screen video with system sound required (TEST.md 5) | Not recorded here | Needs a person recording the screen |
+| # | Screen | Action | Expected (original) | Actual (ours) | Why |
+| --- | --- | --- | --- | --- | --- |
+| 1 | Every game screen | Look at customers, items and jars | The original's drawings, with more customer shapes and colours | Our own SVG drawings: 6 robes, 1 to 3 eyes, 6 head shapes | The brief asks for own materials |
+| 2 | Order bubble, board | Read the signs | Thicker, rounder strokes | Same sign families and places, thinner strokes | Own drawings |
+| 3 | Daily mode | Open Shop | The original's language of the day | Our own language of the day | The original's generator was not opened. Screenshots use `?scenario=reference` |
+| 4 | New language | Start a run | Quantity shown by marks only (50 languages checked) | Marks, and in 30 % of languages position, rotation or repetition | The brief asks for all four ways |
+| 5 | Any screen | Turn sound off, reload | Sound is on again | Sound stays off | The brief asks to save settings |
+| 6 | Game | Listen to the music | Its own melody order | Random notes from C D E G A, C5 to G6 | The rule could not be measured |
+| 7 | Game | Hear a customer order carrot, apple, star, a gem or a plant | Not in the recording | Estimated tunes | These voices were never recorded |
+| 8 | Game | Hear the other effects | The original's sounds | Built from measured frequencies and lengths, filters estimated | Not compared one by one with the recording |
+| 9 | Game | Give a correct order | The item flies along its own curve | Same start and end within one frame, the curve is estimated | Path not compared point by point |
+| 10 | Game | Give a correct order | See the timing and motion tables | Up to 19 ms (1.1 frames) later | Browser frame timing |
+| 11 | Game, Korean | Turn sound off | Korean label not seen | Shows the English text "Sound off" | The label could not be read |
+| 12 | Results, new language | Finish below your best | Wording not seen | Uses the daily wording "Today's best N" | Only the daily wording was captured |
+| 13 | Order bubble | Meet a peak sign drawn around the shape | Not seen in 76 languages | A bowed roof over the shape | Own guess |
+| 14 | Comparison screenshots | Results after the gem and plant categories | Signs not visible in the captured moments | Placeholder signs | Only in `?scenario=reference` |
+| 15 | Page code | - | Hidden elements that never appeared | Not built | Never visible in any captured state |
 
 Measured facts and the open questions behind these choices: docs/ (not in the repository) and the
 tests in `tests/`.

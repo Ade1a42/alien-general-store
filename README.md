@@ -1,54 +1,113 @@
-# Alien General Store — independent rebuild
+<h1 align="center">Alien General Store</h1>
 
-An independent implementation of the browser game
-[Alien General Store](https://lemon-paper.itch.io/alien-general-store): read the orders of alien
-customers in their own language, fill the tray and serve them before their patience runs out.
+<p align="center">
+An independent rebuild of the browser game
+<a href="https://lemon-paper.itch.io/alien-general-store">Alien General Store</a>:<br>
+read the orders of alien customers in their own language and serve them before they lose patience.
+</p>
 
-Written from scratch in vanilla JavaScript with Vite. All code, SVG art and sound are our own.
+<p align="center">
+<a href="#demo-video"><b>Demo video</b></a> ·
+<a href="#run-the-game"><b>Run the game</b></a> ·
+<a href="verification/SCREENSHOTS.md"><b>All screenshots</b></a> ·
+<a href="verification/REPORT.md"><b>Comparison report</b></a> ·
+<a href="verification/REPORT.md#known-differences"><b>Known differences</b></a> ·
+<a href="verification/TEST_RESULTS.md"><b>Test results</b></a> ·
+<a href="ASSETS.md"><b>Assets</b></a>
+</p>
 
-How the original was studied: it was played by hand and by browser scripts (Playwright, Chrome),
-and the **running page was inspected**: screenshots, visible text, element names and classes, element
-sizes and positions, computed styles (colours, gradients, animation names and durations), and the
-rendered sign shapes, which the capture script compares in memory to read an order and play it
-(`verification/lib/reference-reader.js`). The original's script, image and sound files were not
-opened, saved or copied; nothing of its markup, art or code is in this repository. Screenshots of
-the original are kept in `verification/out/*/reference/` for the comparison the brief asks for.
+<p align="center">
+<img src="verification/out/480x720/ours/start.png" width="200" alt="Start screen">
+<img src="verification/out/480x720/ours/mixed-order.png" width="200" alt="A mixed order">
+<img src="verification/out/480x720/ours/vip.png" width="200" alt="VIP customer">
+<img src="verification/out/480x720/ours/merchant.png" width="200" alt="Wandering Merchant">
+</p>
 
-**Status: not finished.** The rules, flow, timings, layout and text follow the original, but the
-images are not identical (own art) and some details are estimates. Every known difference is listed
-in [`verification/REPORT.md`](verification/REPORT.md).
+Vanilla JavaScript with Vite, SVG drawings and Web Audio sound. No backend. The code, art and sound
+are our own and were written with the help of Claude Code.
 
-## Tool versions (checked)
+> **Status: not finished, not a 1:1 match.** Rules, timings, layout and text follow the original closely
+> and are tested. The drawings are our own, so the images differ. Every known difference is in the
+> [report](verification/REPORT.md#known-differences).
 
-| Tool | Version |
+## Demo video
+
+<p align="center">
+<a href="https://youtu.be/j7dB8D35mmw"><img src="verification/out/480x720/ours/vip.png" width="220" alt="Watch the demo video"></a><br>
+<a href="https://youtu.be/j7dB8D35mmw"><b>▶ Watch the demo on YouTube</b></a>
+</p>
+
+One continuous recording of our build with system sound. Click a time to jump there.
+
+| Time | What it shows |
 | --- | --- |
-| Node.js | 26.14.0 |
-| npm | 11.21.3 |
-| Vite | 8.4.6 |
-| Vitest | 5.1.2 |
-| Playwright (dev only, for e2e and screenshots) | 1.66.1, driving installed Google Chrome 159 |
+| [0:00–0:15](https://youtu.be/j7dB8D35mmw?t=0) | Start command and local address |
+| [0:15–0:38](https://youtu.be/j7dB8D35mmw?t=15) | Daily mode: first orders |
+| [0:38–0:46](https://youtu.be/j7dB8D35mmw?t=38) | A mistake and a second try |
+| [1:14–1:25](https://youtu.be/j7dB8D35mmw?t=74) | VIP customer, with one mistake |
+| [1:25–1:47](https://youtu.be/j7dB8D35mmw?t=85) | Wandering Merchant |
+| [1:56–2:13](https://youtu.be/j7dB8D35mmw?t=116) | Results and Open again |
+| [2:26–2:55](https://youtu.be/j7dB8D35mmw?t=146) | New language mode |
+| [4:36–5:09](https://youtu.be/j7dB8D35mmw?t=276) | Narrow mobile screen |
 
-## Install, test, build, run
+## What you need first
+
+| Tool | Needed for | Check that you have it |
+| --- | --- | --- |
+| [Git](https://git-scm.com/downloads) | Downloading the project | `git --version` |
+| [Node.js](https://nodejs.org/) 22.12 or newer (even-numbered release), npm comes with it | Installing, testing, building, running | `node -v` |
+| [Google Chrome](https://www.google.com/chrome/) | Only the optional browser check | |
+
+Nothing else has to be installed by hand: `npm ci` downloads the exact package versions from
+`package-lock.json`. This step needs the internet. After it, the game runs offline.
+
+## Run the game
+
+Run these one by one:
 
 ```sh
 git clone https://github.com/Ade1a42/alien-general-store.git
 cd alien-general-store
-PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 npm ci   # Playwright uses the installed Chrome, no download
-npm test                                    # 86 unit and scenario tests (Vitest)
-npm run build                               # production build into dist/
-npm run preview                             # serves dist/ at http://localhost:4173/
+npm ci
+npm run build
+npm run preview
 ```
 
-For development with hot reload: `npm run dev` → <http://localhost:5173/>.
-Stop either server with **Ctrl+C** in its terminal.
+Open **<http://localhost:4173/>** and press **Open Shop**.
+To stop the server, press **Ctrl+C** in the terminal.
 
-After install the game needs no network: no backend, no CDN, no web fonts (system font stack).
-
-End-to-end check in a real browser (desktop 480×720 and a 375×812 touch phone):
+To run one exact version, use its commit hash after `cd alien-general-store` and before `npm ci`:
 
 ```sh
-npm run build && npm run e2e
+git checkout COMMIT_HASH
 ```
+
+## Test
+
+| Command | What it does |
+| --- | --- |
+| `npm test` | 89 automatic tests of the rules, language, scenarios and sound ([results](verification/TEST_RESULTS.md)) |
+| `npm run e2e` | Plays the built game in Google Chrome at 480×720 and on a 375×812 touch screen. Run `npm run build` first |
+| `npm run dev` | Development server with hot reload at <http://localhost:5173/> |
+
+## If something goes wrong
+
+| Message | What to do |
+| --- | --- |
+| `command not found: npm` or `node` | Install Node.js, then open a new terminal |
+| `Unsupported engine`, or a syntax error during the build | `node -v` is older than 22.12: update Node.js |
+| `npm warn install-scripts ... fsevents` | Harmless, the game works |
+| Port 4173 is busy | Vite prints another address: open that one |
+| No sound | Click once in the game and check that the button says **Sound on** |
+
+## Versions used
+
+| Tool | Version |
+| --- | --- |
+| Node.js / npm | 26.14.0 / 11.21.3 on macOS. A fresh clone was also tested with Node.js 22.24.0 on Linux |
+| Vite | 8.4.6 |
+| Vitest | 5.1.2 |
+| Playwright (browser check and screenshots only) | 1.66.1 with Google Chrome 159 |
 
 ## How to play
 
@@ -69,7 +128,9 @@ npm run build && npm run e2e
 - English / Korean interface (top right), sound on/off. Best result, titles, results per language,
   interface language and the sound setting are saved in the browser.
 
-## Control scenarios (docs/TEST.md, section 2)
+## Control scenarios (section 2 of the brief)
+
+With the server running, add these to the address, for example <http://localhost:4173/?seed=15>.
 
 | Address | What it does |
 | --- | --- |
@@ -99,8 +160,22 @@ verification/   reference vs ours screenshots, difference maps, timing, REPORT.m
 The core never touches the DOM, audio, storage, the clock or `Math.random`; every action carries
 the time, so all rules are tested without a browser.
 
-## Verification
+## Original and ours
 
-See [`verification/REPORT.md`](verification/REPORT.md): paired screenshots of the original and this
-build in the same states, pixel difference maps, measured timings and the list of known
-differences. Dependencies and asset origins: [`ASSETS.md`](ASSETS.md).
+| | Original | Ours | Difference map |
+| --- | :---: | :---: | :---: |
+| **First order** | <img src="verification/out/480x720/reference/first-order.png" width="200" alt="First order, original"> | <img src="verification/out/480x720/ours/first-order.png" width="200" alt="First order, ours"> | <img src="verification/out/480x720/diff/first-order.png" width="200" alt="First order, difference map"> |
+| **Mistake** | <img src="verification/out/480x720/reference/mistake.png" width="200" alt="Mistake, original"> | <img src="verification/out/480x720/ours/mistake.png" width="200" alt="Mistake, ours"> | <img src="verification/out/480x720/diff/mistake.png" width="200" alt="Mistake, difference map"> |
+| **Results** | <img src="verification/out/480x720/reference/results.png" width="200" alt="Results, original"> | <img src="verification/out/480x720/ours/results.png" width="200" alt="Results, ours"> | <img src="verification/out/480x720/diff/results.png" width="200" alt="Results, difference map"> |
+
+**[See all ten moments on desktop and mobile](verification/SCREENSHOTS.md)**
+
+## How the original was studied
+
+It was played by hand and by browser scripts (Playwright, Chrome),
+and the **running page was inspected**: screenshots, visible text, element names and classes, element
+sizes and positions, computed styles (colours, gradients, animation names and durations), and the
+rendered sign shapes, which the capture script compares in memory to read an order and play it
+(`verification/lib/reference-reader.js`). The original's script, image and sound files were not
+opened, saved or copied; nothing of its markup, art or code is in this repository. Screenshots of
+the original are kept in `verification/out/*/reference/` for the comparison the brief asks for.
