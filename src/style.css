@@ -17,12 +17,12 @@
 
 * { box-sizing: border-box; }
 html, body { margin: 0; background: var(--page); color: var(--ink); font-family: var(--font); }
-body { min-height: 100vh; display: flex; justify-content: center; align-items: center; -webkit-tap-highlight-color: transparent; }
+body { min-height: 100vh; display: flex; justify-content: center; align-items: flex-start; -webkit-tap-highlight-color: transparent; }
 button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; touch-action: manipulation; }
 button:disabled { cursor: default; }
 
 #app { width: 100%; max-width: 480px; }
-#game { position: relative; width: 100%; max-width: 480px; height: 720px; padding: 10px; overflow: hidden; user-select: none; -webkit-user-select: none; }
+#game { position: relative; width: 100%; max-width: 480px; height: max(720px, 100vh); height: max(720px, 100dvh); padding: 10px; overflow: hidden; user-select: none; -webkit-user-select: none; }
 
 /* ---- header ---- */
 header { display: flex; gap: 6px; justify-content: space-between; align-items: center; margin: 0 0 8px; height: 26px; }
@@ -244,9 +244,7 @@ header { display: flex; gap: 6px; justify-content: space-between; align-items: c
 @keyframes question { 0% { opacity: 0; transform: translateY(6px); } 15%, 75% { opacity: 1; transform: none; } 100% { opacity: 0; } }
 @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
 
-/* narrow phones: the shop keeps its proportions, the header may overflow like the reference */
+/* narrow phones: the header buttons wrap when the header overflows, like the reference */
 @media (max-width: 400px) {
-  .pill { font-size: 12px; }
-  #langBtn { max-width: 28px; padding: 4px 6px; line-height: 15px; }
   .shopItem { width: 100%; }
 }

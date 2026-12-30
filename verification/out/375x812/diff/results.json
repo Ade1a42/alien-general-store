@@ -1,0 +1,76 @@
+{
+ "size": "375x812",
+ "threshold": 0,
+ "results": [
+  {
+   "state": "filled-tray",
+   "width": 750,
+   "height": 1624,
+   "differentPixels": 606778,
+   "percent": 49.82
+  },
+  {
+   "state": "first-order",
+   "width": 750,
+   "height": 1624,
+   "differentPixels": 598214,
+   "percent": 49.11
+  },
+  {
+   "state": "merchant",
+   "width": 750,
+   "height": 1624,
+   "differentPixels": 265095,
+   "percent": 21.76
+  },
+  {
+   "state": "mistake",
+   "width": 750,
+   "height": 1624,
+   "differentPixels": 588350,
+   "percent": 48.3
+  },
+  {
+   "state": "mixed-order",
+   "width": 750,
+   "height": 1624,
+   "differentPixels": 568479,
+   "percent": 46.67
+  },
+  {
+   "state": "restart",
+   "width": 750,
+   "height": 1624,
+   "differentPixels": 768103,
+   "percent": 63.06
+  },
+  {
+   "state": "results",
+   "width": 750,
+   "height": 1624,
+   "differentPixels": 650464,
+   "percent": 53.4
+  },
+  {
+   "state": "start",
+   "width": 750,
+   "height": 1624,
+   "differentPixels": 428945,
+   "percent": 35.22
+  },
+  {
+   "state": "success",
+   "width": 750,
+   "height": 1624,
+   "differentPixels": 590192,
+   "percent": 48.46
+  },
+  {
+   "state": "vip",
+   "width": 750,
+   "height": 1624,
+   "differentPixels": 629168,
+   "percent": 51.66
+  }
+ ]
+}

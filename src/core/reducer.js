@@ -136,6 +136,7 @@ function advance(s, t, emit) {
 }
 
 function nextCustomer(run, t, emit) {
+  unlockItems(run, t, emit)
   run.customer += 1
   const r = stream(run.rng.orders)
   run.order = makeOrder(run.customer, run.shelf, r)
@@ -242,27 +243,31 @@ function useWare(s, ware, t, emit) {
   emit('used', t, { ware })
 }
 
-// Served customers (and passes) drive unlocks and titles.
+// Served customers (and passes) drive unlocks and titles. A title changes at
+// once; new shelf items arrive with the next customer, like the reference
+// (so a timeout before the next success delays the unlock).
 function countServed(run, t, emit) {
   run.served += 1
-  const size = shelfSize(run.served)
-  if (size > run.shelf.length) {
-    const added = run.language.itemOrder.slice(run.shelf.length, size)
-    run.shelf = run.language.itemOrder.slice(0, size)
-    run.newItems = added
-    // the board gets the first item of every newly unlocked category
-    for (const item of added) {
-      const order = run.language.itemOrder
-      const first = order[Math.floor(order.indexOf(item) / 3) * 3]
-      if (!run.clues.includes(first)) run.clues.push(first)
-    }
-    emit('unlocked', t, { items: added })
-  }
   const title = titleIndex(run.served)
   if (title > run.title) {
     run.title = title
     emit('titleUp', t, { title: TITLES[title].id })
   }
+}
+
+function unlockItems(run, t, emit) {
+  const size = shelfSize(run.served)
+  if (size <= run.shelf.length) return
+  const order = run.language.itemOrder
+  const added = order.slice(run.shelf.length, size)
+  run.shelf = order.slice(0, size)
+  run.newItems = added
+  // the board gets the first item of every newly unlocked category
+  for (const item of added) {
+    const first = order[Math.floor(order.indexOf(item) / 3) * 3]
+    if (!run.clues.includes(first)) run.clues.push(first)
+  }
+  emit('unlocked', t, { items: added })
 }
 
 function learn(run) {

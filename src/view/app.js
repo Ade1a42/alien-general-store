@@ -79,7 +79,8 @@ export function mountApp(root, { dispatch, getExtra }) {
   })
 
   let lastState = null
-  function render(state) {
+  // `events` = what just happened; a sale leaves the score to the count-up effect.
+  function render(state, events = []) {
     lastState = state
     const L = state.profile.uiLang
     const run = state.run
@@ -97,7 +98,7 @@ export function mountApp(root, { dispatch, getExtra }) {
     $('#hearts').textContent = '♥'.repeat(lives) + '♡'.repeat(LIVES - lives)
     const combo = run?.combo ?? 0
     if (changed('combo', [combo, L])) $('#combo').textContent = combo >= 2 ? t(L, 'combo', { n: combo }) : ''
-    if (!fx.countingScore) $('#scoreBox').textContent = fmt(run?.score ?? 0)
+    if (!fx.countingScore && !events.some((e) => e.type === 'served')) $('#scoreBox').textContent = fmt(run?.score ?? 0)
     const prevBest = run ? state.profile.languages[run.languageId]?.best ?? 0 : 0
     const best = $('#bestBox')
     if (run && prevBest > 0 && run.served > prevBest) { best.textContent = t(L, 'newBestBadge'); best.className = 'new' }
@@ -156,6 +157,12 @@ export function mountApp(root, { dispatch, getExtra }) {
     // tray and power-ups
     if (changed('tray', [run?.tray, L])) {
       const tray = run?.tray ?? []
+      // keep the old items and where they were, so a sale can fly them to the customer
+      const g = $('#game').getBoundingClientRect()
+      view.lastTray = [...root.querySelectorAll('#tray .pic')].map((pic) => {
+        const r = pic.getBoundingClientRect()
+        return { html: pic.outerHTML, left: r.left - g.left, top: r.top - g.top, width: r.width }
+      })
       $('#tray').innerHTML = tray.length
         ? tray.map((id, i) => itemSvg(id, 30, `class="pic${i && tray[i - 1] === id ? ' same' : ''}${i === tray.length - 1 ? ' drop' : ''}"`)).join('')
         : `<span class="placeholder">${t(L, 'tapItems')}</span>`

@@ -1,0 +1,16 @@
+{
+ "reference": {
+  "scoreStarts": 13,
+  "scoreEnds": 297,
+  "customerLeaves": 1106,
+  "nextCustomer": 1410,
+  "bubbleShows": 1662
+ },
+ "ours": {
+  "scoreStarts": 13,
+  "scoreEnds": 264,
+  "customerLeaves": 1114,
+  "nextCustomer": 1430,
+  "bubbleShows": 1664
+ }
+}

@@ -1,0 +1,76 @@
+{
+ "size": "480x720",
+ "threshold": 0,
+ "results": [
+  {
+   "state": "filled-tray",
+   "width": 960,
+   "height": 1440,
+   "differentPixels": 788216,
+   "percent": 57.02
+  },
+  {
+   "state": "first-order",
+   "width": 960,
+   "height": 1440,
+   "differentPixels": 765874,
+   "percent": 55.4
+  },
+  {
+   "state": "merchant",
+   "width": 960,
+   "height": 1440,
+   "differentPixels": 422765,
+   "percent": 30.58
+  },
+  {
+   "state": "mistake",
+   "width": 960,
+   "height": 1440,
+   "differentPixels": 777829,
+   "percent": 56.27
+  },
+  {
+   "state": "mixed-order",
+   "width": 960,
+   "height": 1440,
+   "differentPixels": 718201,
+   "percent": 51.95
+  },
+  {
+   "state": "restart",
+   "width": 960,
+   "height": 1440,
+   "differentPixels": 747269,
+   "percent": 54.06
+  },
+  {
+   "state": "results",
+   "width": 960,
+   "height": 1440,
+   "differentPixels": 769298,
+   "percent": 55.65
+  },
+  {
+   "state": "start",
+   "width": 960,
+   "height": 1440,
+   "differentPixels": 531758,
+   "percent": 38.47
+  },
+  {
+   "state": "success",
+   "width": 960,
+   "height": 1440,
+   "differentPixels": 787585,
+   "percent": 56.97
+  },
+  {
+   "state": "vip",
+   "width": 960,
+   "height": 1440,
+   "differentPixels": 810813,
+   "percent": 58.65
+  }
+ ]
+}

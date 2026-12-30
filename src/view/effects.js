@@ -28,7 +28,7 @@ export function createEffects(root, view) {
     const start = performance.now()
     const step = (now) => {
       const k = Math.min(1, (now - start) / 330)
-      const eased = 1 - (1 - k) ** 3
+      const eased = 1 - (1 - k) ** 2 // quadratic ease-out fits the reference values
       box.textContent = fmt(Math.round(from + (to - from) * eased))
       if (k < 1) requestAnimationFrame(step)
       else fx.countingScore = false
@@ -58,20 +58,21 @@ export function createEffects(root, view) {
     const game = $('#game')
     const g = game.getBoundingClientRect()
     const target = $('#customer').getBoundingClientRect()
-    for (const pic of root.querySelectorAll('#tray .pic')) {
-      const r = pic.getBoundingClientRect()
-      const clone = pic.cloneNode(true)
+    for (const item of view.lastTray ?? []) {
+      const holder = document.createElement('div')
+      holder.innerHTML = item.html
+      const clone = holder.firstElementChild
       clone.classList.add('flyer')
       clone.classList.remove('drop', 'same')
-      clone.style.left = `${r.left - g.left}px`
-      clone.style.top = `${r.top - g.top}px`
+      clone.style.left = `${item.left}px`
+      clone.style.top = `${item.top}px`
       game.appendChild(clone)
-      const dx = target.left + target.width / 2 - r.left - r.width / 2
-      const dy = target.top + 60 - r.top
-      requestAnimationFrame(() => {
+      const dx = target.left - g.left + target.width / 2 - item.left - item.width / 2
+      const dy = target.top - g.top + 60 - item.top
+      requestAnimationFrame(() => requestAnimationFrame(() => {
         clone.style.transform = `translate(${dx}px, ${dy}px) scale(.4)`
         clone.style.opacity = '0'
-      })
+      }))
       later(500, () => clone.remove())
     }
   }

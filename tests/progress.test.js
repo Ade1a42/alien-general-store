@@ -94,13 +94,19 @@ describe('unlocks, titles, VIP', () => {
     const seen = { shelf: {}, title: {} }
     while (p.run.customer < 120) {
       const c = p.run.customer
+      const size = p.run.shelf.length
       const ev = serve(p, { leaveShop: false })
       if (ev.find((e) => e.type === 'served')?.vip) tips++
-      for (const e of ev) {
-        if (e.type === 'unlocked') seen.shelf[p.run.served] = p.run.shelf.length
-        if (e.type === 'titleUp') seen.title[p.run.served] = e.title
+      for (const e of ev) if (e.type === 'titleUp') seen.title[p.run.served] = e.title
+      if (p.run.shelf.length > size) seen.shelf[p.run.served] = p.run.shelf.length
+      if (p.state.screen === 'merchant') {
+        shops++
+        expect(isVip(c)).toBe(true)
+        expect(p.run.shelf.length).toBe(size) // no unlock while the merchant is open
+        p.send({ type: 'leaveShop' })
+        p.wait(TIMING.bubble)
+        if (p.run.shelf.length > size) seen.shelf[p.run.served] = p.run.shelf.length
       }
-      if (p.state.screen === 'merchant') { shops++; expect(isVip(c)).toBe(true); p.send({ type: 'leaveShop' }); p.wait(TIMING.bubble) }
       expect(p.run.order.reduce((n, g) => n + g.qty, 0)).toBeLessThanOrEqual(6)
       for (const g of p.run.order) expect(p.run.shelf).toContain(g.item)
     }
@@ -111,6 +117,19 @@ describe('unlocks, titles, VIP', () => {
     expect(shops).toBe(11)
     expect(tips).toBe(11)
     expect(p.run.lives).toBe(3)
+  })
+
+  it('new items arrive with the next customer, not during the departure', () => {
+    const p = play()
+    for (let i = 0; i < 5; i++) serve(p)
+    for (const g of p.run.order) p.add(g.item, g.qty)
+    p.give()
+    expect(p.run.served).toBe(6)
+    expect(p.run.shelf).toHaveLength(2) // the served customer is still leaving
+    p.wait(TIMING.next)
+    expect(p.run.shelf).toHaveLength(3)
+    const unlocked = p.events.find((e) => e.type === 'unlocked')
+    expect(unlocked.t).toBe(p.events.findLast((e) => e.type === 'customerEnter').t)
   })
 
   it('new items get the gold outline until the next unlock', () => {

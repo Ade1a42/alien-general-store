@@ -1,0 +1,47 @@
+{
+ "size": "480x720",
+ "dpr": 2,
+ "date": "2026-12-30T06:06:33.672Z",
+ "timeline": [
+  {
+   "state": "start",
+   "ms": 2526
+  },
+  {
+   "state": "first-order",
+   "ms": 4832
+  },
+  {
+   "state": "filled-tray",
+   "ms": 5445
+  },
+  {
+   "state": "success",
+   "ms": 5816
+  },
+  {
+   "state": "mixed-order",
+   "ms": 12720
+  },
+  {
+   "state": "mistake",
+   "ms": 15441
+  },
+  {
+   "state": "vip",
+   "ms": 28028
+  },
+  {
+   "state": "merchant",
+   "ms": 29812
+  },
+  {
+   "state": "results",
+   "ms": 37098
+  },
+  {
+   "state": "restart",
+   "ms": 39217
+  }
+ ]
+}

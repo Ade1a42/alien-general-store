@@ -47,7 +47,7 @@ function dispatch(action) {
   for (const e of out.events) if (e.type === 'profileChanged') saveProfile(state.profile)
   if (state.screen === 'share' && !extra.shareImage) extra.shareImage = drawShareCard(shareCard(state.run), state.profile.uiLang)
   if (state.screen !== 'share') extra = {}
-  app.render(state)
+  app.render(state, out.events)
   if (out.events.length) { app.effects(out.events, state); sound.play(out.events, state) }
 }
 
