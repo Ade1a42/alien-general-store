@@ -123,7 +123,7 @@ header { display: flex; gap: 6px; justify-content: space-between; align-items: c
   box-shadow: rgba(255, 209, 102, .5) 0 6px 30px; opacity: 0; transform: translate(-50%, -50%) scale(.4); pointer-events: none; }
 #banner small { display: block; font-size: 14px; font-weight: 800; margin-top: 2px; }
 #banner.on { animation: banner 1.8s ease-out forwards; }
-.flyer { position: absolute; z-index: 9; pointer-events: none; transition: transform .45s cubic-bezier(.5, -.3, .6, 1), opacity .45s linear; }
+.flyer { position: absolute; z-index: 9; pointer-events: none; transition: transform .4s cubic-bezier(.5, -.3, .6, 1), opacity .4s linear; }
 
 #coach { color: rgb(255, 226, 168); background: rgb(29, 22, 38); font-size: 13px; line-height: 19.5px; padding: 8px 12px; text-align: center; }
 #coach:empty { display: none; }

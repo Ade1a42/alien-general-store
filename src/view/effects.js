@@ -1,10 +1,22 @@
 // Turns game events into animations. Timings measured on the reference
-// (REFERENCE_NOTES section 10): count-up 0.33 s, "+N" 1 s, fly 0.45 s, shake
-// 0.3 s, banners 1.8 s (VIP +0.15 s, title +0.2 s or +1.5 s after a VIP banner).
+// (REFERENCE_NOTES section 10, verification/motion.mjs): count-up 0.29 s, "+N" 1 s,
+// fly 0.4 s, shake 0.3 s (sales from combo 5 on, never on a mistake), banners
+// 1.8 s (VIP +0.15 s, title +0.2 s or +1.5 s after a VIP banner).
 import { TITLES } from '../core/config.js'
 import { t } from '../i18n/index.js'
 
 const fmt = (n) => n.toLocaleString('en-US')
+
+// CSS ease-out, cubic-bezier(0, 0, .58, 1): progress for a time share k.
+function easeOut(k) {
+  let lo = 0, hi = 1
+  for (let i = 0; i < 30; i++) {
+    const u = (lo + hi) / 2
+    if (3 * (1 - u) * u * u * 0.58 + u ** 3 < k) lo = u; else hi = u
+  }
+  const u = (lo + hi) / 2
+  return 3 * (1 - u) * u * u + u ** 3
+}
 
 // Restarts a CSS animation by toggling a class.
 function replay(el, cls) {
@@ -27,9 +39,9 @@ export function createEffects(root, view) {
     const box = $('#scoreBox')
     const start = performance.now()
     const step = (now) => {
-      const k = Math.min(1, (now - start) / 330)
-      const eased = 1 - (1 - k) ** 2 // quadratic ease-out fits the reference values
-      box.textContent = fmt(Math.round(from + (to - from) * eased))
+      const k = Math.min(1, (now - start) / 290)
+      // ease-out over 0.29 s, rounded down: fits the reference frame by frame (verification/motion.mjs)
+      box.textContent = fmt(k < 1 ? Math.floor(from + (to - from) * easeOut(k)) : to)
       if (k < 1) requestAnimationFrame(step)
       else fx.countingScore = false
     }
@@ -53,11 +65,11 @@ export function createEffects(root, view) {
         const a = (i / 14) * Math.PI * 2 + (i % 2) * 0.2, d = 45 + ((i * 37) % 55)
         return `<i style="--dx:${Math.round(Math.cos(a) * d)}px;--dy:${Math.round(Math.sin(a) * d)}px"></i>`
       }).join('')
-      later(800, () => { box.innerHTML = '' })
+      later(880, () => { box.innerHTML = '' }) // the reference keeps them 0.88 s
     })
   }
 
-  // Copies of the tray items fly to the customer's eyes, shrink to 40 % and fade (0.45 s);
+  // Copies of the tray items fly to the customer's eyes, shrink to 40 % and fade (0.4 s);
   // the items themselves stay on the tray until the next customer.
   function flyToCustomer() {
     const game = $('#game')
@@ -74,11 +86,12 @@ export function createEffects(root, view) {
       game.appendChild(clone)
       const dx = target.left - g.left + target.width / 2 - item.left - item.width / 2
       const dy = target.top - g.top + 89 - item.top - item.width / 2
-      requestAnimationFrame(() => requestAnimationFrame(() => {
+      void clone.offsetWidth // start the transition on the next frame
+      requestAnimationFrame(() => {
         clone.style.transform = `translate(${dx}px, ${dy}px) scale(.4)`
         clone.style.opacity = '0'
-      }))
-      later(500, () => clone.remove())
+      })
+      later(450, () => clone.remove())
     }
   }
 
@@ -115,6 +128,7 @@ export function createEffects(root, view) {
           $('#plus').textContent = `+${e.points}`
           replay($('#plus'), 'on')
           if (e.combo >= 2) replay($('#combo'), 'pulse')
+          if (e.combo >= 5) replay($('#scene'), 'shake') // measured: every sale from combo 5 on
           replay($('.score .num'), 'pulse')
           sparks()
           flyToCustomer()
@@ -126,12 +140,10 @@ export function createEffects(root, view) {
           }
           break
         }
-        case 'mistake':
-          replay($('#scene'), 'shake')
+        case 'mistake': // no shake: the reference only shakes on a sale with combo 5+
           replay($('#confused'), 'on')
           break
         case 'gameOver':
-          replay($('#scene'), 'shake')
           setMood('angry', render, state)
           break
         case 'timeout': // the customer stays, cross, until it leaves 1.4 s later

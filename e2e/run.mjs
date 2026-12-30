@@ -67,6 +67,7 @@ try {
     check((await text('#hearts')) === '♥♥♡', 'mistake: two hearts left')
     check((await text('#scoreBox')) === '45', 'mistake: score unchanged')
     check(await page.isDisabled('#giveBtn'), 'mistake: tray empty, Give disabled')
+    check(!(await page.$eval('#scene', (e) => e.classList.contains('shake'))), 'mistake: no shake (the reference shakes only on sales from combo 5)')
     for (let i = 0; i < 2; i++) { await tap('[data-item="apple"]'); await tap('[data-item="carrot"]'); await tap('#giveBtn'); await wait(100) }
     await wait(2400)
     check(await page.isVisible('#results'), 'last heart: results shown')

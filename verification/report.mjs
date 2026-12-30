@@ -6,6 +6,7 @@ const here = (p) => new URL(p, import.meta.url).pathname
 const read = (p) => (fs.existsSync(here(p)) ? JSON.parse(fs.readFileSync(here(p), 'utf8')) : null)
 const sizes = ['480x720', '375x812']
 const timing = read('./out/timing.json')
+const motion = read('./out/motion.json')
 
 let md = `# Verification report
 
@@ -25,6 +26,7 @@ node verification/capture.mjs 480x720        # reference first, then ours with i
 node verification/diff.mjs 480x720           # difference maps (red = any differing pixel)
 node verification/capture.mjs 375x812 && node verification/diff.mjs 375x812
 node verification/timing.mjs                 # timeline after one successful Give, both games
+node verification/motion.mjs                 # frame-by-frame motion, both games
 node verification/report.mjs                 # this file
 \`\`\`
 
@@ -72,6 +74,26 @@ if (timing) {
   }
 }
 
+if (motion) {
+  md += `
+## Motion frame by frame (\`node verification/motion.mjs\`)
+
+Both games record, every animation frame, the position and visibility of the customer, the flying
+copy of the item, "+N", the sparks, the scene position and the score, after a right Give to customer 1
+and a wrong Give to customer 2. Times are ms after the Give click; one frame is 16.7 ms.
+
+| Moment | Reference | Ours | Difference |
+| --- | --- | --- | --- |
+`
+  for (const r of motion.rows) md += `| ${r.moment} | ${r.reference ?? 'none'} | ${r.ours ?? 'none'} | ${r.diff == null ? '–' : `${r.diff > 0 ? '+' : ''}${r.diff} ms (${(r.diff / 16.7).toFixed(1)} frames)`} |\n`
+  md += `\n${Object.entries(motion.paths).map(([k, v]) => `- ${k}: largest gap between the two paths ${v} px`).join('\n')}\n`
+  md += `
+Found this way: the reference never shakes the scene on a mistake (not even the last heart); it
+shakes on every sale from combo 5 on. The score counts up with CSS ease-out over 0.29 s, rounded
+down. The flying copy lasts 0.4 s and the sparks stay 0.88 s. Ours now does the same.
+`
+}
+
 md += `
 Other animations use the measured durations and easings from docs/REFERENCE_NOTES.md section 10
 (customer 0.3 s, bubble 0.2 s, sign parts 0.45 s, breathing 3.6 s, blink 4 s, item press 0.25 s,
@@ -105,7 +127,7 @@ lamp 3.2 s). They were not compared frame by frame.
 | 2 | Daily mode | Its language of the day | Our language of the day (the comparison uses \`?scenario=reference\`) | Seed mapping unknown without its code |
 | 3 | New language | Quantity by marks only (50 languages checked) | Marks, plus position, rotation and repetition (30 % of new languages) | TEST.md asks for all four; daily mode uses marks only |
 | 4 | Reload | Sound comes back on | Sound setting is saved | TEST.md asks to save settings |
-| 5 | Score count-up | ends ≈ 297 ms | ends ≈ 262 ms | Easing estimated from sampled values |
+| 5 | Score count-up | see the motion table | within one frame | Easing fitted frame by frame |
 | 6 | Music | Its melody rule | Chord tones an octave up, chance per beat | Melody rule and filter frequencies not measurable |
 | 7 | "Sound off" label | not verified | "Sound off" / Korean falls back to English | Could not read the label in the reference |
 | 8 | Results, not best, new language | wording not seen | "Today's best N · N to go!" for every mode | Only the daily wording was captured |
@@ -113,7 +135,8 @@ lamp 3.2 s). They were not compared frame by frame.
 | 12 | Signs | Thicker, rounder strokes | Same families and placements, thinner strokes | Own drawings |
 | 13 | Gem and plant signs in the comparison | not visible in the captured moments | placeholders (bracket, peak) | Never shown before results |
 | 14 | Peak placed around the shape | not seen in 76 languages | a bowed roof over the shape | Not observed |
-| 15 | Fly of the sold item | barely moves for the first 150 ms | moves about 20 px by 150 ms | Easing estimated |
+| 15 | Fly of the sold item | ends at about 0.4 s | ends within one frame; the path's easing is estimated | Path not compared point by point |
+| 16 | Sounds | its recipes | synthesised from the measured recipes (docs/REFERENCE_NOTES.md section 11) | Not compared with a recording (docs/FIX_LIST.md 29 needs recordings of both) |
 | 10 | Hidden elements | \`#notebook\`, \`#receipt\`, \`#tier\`, \`#subtitle\` exist but never showed | Not built | Never visible in any captured state |
 | 11 | Recordings | Screen video with system sound required (TEST.md 5) | Not recorded here | Needs a person recording the screen |
 
