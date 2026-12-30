@@ -74,11 +74,11 @@ items and the jars on the back shelves, and the stroke weight of the signs.
 
 | Moment | Reference | Ours | Difference |
 | --- | --- | --- | --- |
-| Score count-up starts | 13 | 13 | 0 ms (0.0 frames) |
-| Score count-up ends | 297 | 264 | -33 ms (-2.0 frames) |
-| Customer starts to leave | 1106 | 1114 | +8 ms (0.5 frames) |
-| Next customer appears | 1410 | 1430 | +20 ms (1.2 frames) |
-| Order bubble shows | 1662 | 1664 | +2 ms (0.1 frames) |
+| Score count-up starts | 11 | 12 | +1 ms (0.1 frames) |
+| Score count-up ends | 295 | 295 | 0 ms (0.0 frames) |
+| Customer starts to leave | 1107 | 1112 | +5 ms (0.3 frames) |
+| Next customer appears | 1409 | 1428 | +19 ms (1.1 frames) |
+| Order bubble shows | 1661 | 1662 | +1 ms (0.1 frames) |
 
 ## Motion frame by frame (`node verification/motion.mjs`)
 
@@ -88,25 +88,50 @@ and a wrong Give to customer 2. Times are ms after the Give click; one frame is 
 
 | Moment | Reference | Ours | Difference |
 | --- | --- | --- | --- |
-| Fly copy appears | 53 | 39 | -14 ms (-0.8 frames) |
-| Fly copy gone | 453 | 440 | -13 ms (-0.8 frames) |
-| "+N" appears | 53 | 39 | -14 ms (-0.8 frames) |
-| "+N" gone | 870 | 873 | +3 ms (0.2 frames) |
-| Sparks appear | 439 | 425 | -14 ms (-0.8 frames) |
-| Sparks gone | 1320 | 1290 | -30 ms (-1.8 frames) |
-| Score count-up ends | 354 | 340 | -14 ms (-0.8 frames) |
-| Customer starts to leave | 1171 | 1173 | +2 ms (0.1 frames) |
-| Customer gone | 1404 | 1406 | +2 ms (0.1 frames) |
-| Next customer fully in | 2087 | 2090 | +3 ms (0.2 frames) |
+| Fly copy appears | 39 | 40 | +1 ms (0.1 frames) |
+| Fly copy gone | 439 | 440 | +1 ms (0.1 frames) |
+| "+N" appears | 39 | 40 | +1 ms (0.1 frames) |
+| "+N" gone | 855 | 872 | +17 ms (1.0 frames) |
+| Sparks appear | 423 | 425 | +2 ms (0.1 frames) |
+| Sparks gone | 1306 | 1290 | -16 ms (-1.0 frames) |
+| Score count-up ends | 339 | 339 | 0 ms (0.0 frames) |
+| Customer starts to leave | 1156 | 1173 | +17 ms (1.0 frames) |
+| Customer gone | 1388 | 1406 | +18 ms (1.1 frames) |
+| Next customer fully in | 2072 | 2090 | +18 ms (1.1 frames) |
 | Shake starts (mistake) | none | none | – |
 | Shake ends (mistake) | none | none | – |
 
-- "+N" path, 0–900 ms: largest gap between the two paths 2 px
-- Customer, 0–1100 ms (before leaving): largest gap between the two paths 1 px
+- "+N" path, 0–900 ms: largest gap between the two paths 3 px
+- Customer, 0–1100 ms (before leaving): largest gap between the two paths 0 px
 
 Found this way: the reference never shakes the scene on a mistake (not even the last heart); it
 shakes on every sale from combo 5 on. The score counts up with CSS ease-out over 0.29 s, rounded
 down. The flying copy lasts 0.4 s and the sparks stay 0.88 s. Ours now does the same.
+
+## Measured on the video (docs/video/reference_daily_2026-12-30-16-25-00.webm, not in the repository)
+
+The recording's sound was decoded in Chrome; every note of each customer's voice was found from
+the known rhythm (pairs every 0.25 s, the second note 0.1 s later) and its pitch measured (YIN).
+Ratios are to the customer's pitch p, the first note.
+
+| Sign | Heard (customer: pair) | Ours |
+| --- | --- | --- |
+| bottle | c1 1.000/0.815, c3 1.000/0.829, c4 1.000/0.807, c5 0.999/0.819 | p, 0.82p |
+| flask | c2 1.000/0.793, c5 1.000/0.845, c7 1.000/0.800 | p, 0.82p |
+| "and" | c4 0.966/0.808, c5 0.999/0.819, c7 0.972/0.796 | p, 0.82p |
+| cocktail | c8 first pair, the pair's ratio 1.327 (0.82 → 1.09) | 0.82p, 1.09p |
+| one | c1 1.164/0.939, c2 1.194/1.022, c4 1.168/0.989, c5 1.183/1.000, c6 1.196/1.006 | 1.18p, 0.98p |
+| two | c3 0.827/1.141, c5 0.833/1.092, c8 (0.82 → 1.09) | 0.82p, 1.09p |
+| three | c7 0.938/1.130, c6 0.904/1.192 | 0.92p, 1.16p (the average) |
+| carrot, apple, star, gems, plants | never heard | guesses: one fixed falling or rising pair each (`TUNE` in src/audio/sfx.js) |
+
+So one kind with "one" written is 4 notes and two kinds 10 notes; a silent "one" has no notes.
+Also from the video: the bubble alone scales and fades in (the sign parts do not move); every tray
+item drops in again on each add; on Give the items fly left to right 0.06 s apart; menu buttons
+(Open Shop, New language, Open again) move down 2 px while pressed, the language and sound pills do
+not, a held shelf item shrinks to 92 %; the music is 30 % quieter than the effects and its melody
+uses C D E G A from C5 to G6 (which note comes when is not known, ours picks at random); the new-item
+sound plays 1.1 s after the Give that unlocks items.
 
 Other animations use the measured durations and easings from docs/REFERENCE_NOTES.md section 10
 (customer 0.3 s, bubble 0.2 s, sign parts 0.45 s, breathing 3.6 s, blink 4 s, item press 0.25 s,
@@ -149,7 +174,9 @@ lamp 3.2 s). They were not compared frame by frame.
 | 13 | Gem and plant signs in the comparison | not visible in the captured moments | placeholders (bracket, peak) | Never shown before results |
 | 14 | Peak placed around the shape | not seen in 76 languages | a bowed roof over the shape | Not observed |
 | 15 | Fly of the sold item | ends at about 0.4 s | ends within one frame; the path's easing is estimated | Path not compared point by point |
-| 16 | Sounds | its recipes | synthesised from the measured recipes (docs/REFERENCE_NOTES.md section 11) | Not compared with a recording (docs/FIX_LIST.md 29 needs recordings of both) |
+| 16 | Sounds | its recipes | synthesised from the measured recipes (docs/REFERENCE_NOTES.md section 11); voice tunes, music level and melody notes and the new-item timing checked on the video | Other effects not yet compared with the recording |
+| 17 | Voice of carrot, apple, star, gems, plants | never heard | guessed tunes | Not in the recording |
+| 18 | Melody order | its own rule | random notes from C D E G A, C5–G6 | Rule not measurable |
 | 10 | Hidden elements | `#notebook`, `#receipt`, `#tier`, `#subtitle` exist but never showed | Not built | Never visible in any captured state |
 | 11 | Recordings | Screen video with system sound required (TEST.md 5) | Not recorded here | Needs a person recording the screen |
 

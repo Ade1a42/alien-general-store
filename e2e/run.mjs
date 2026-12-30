@@ -81,6 +81,8 @@ try {
     // rapid double input: two fast taps add two items, a double Give serves once
     await tap('[data-item="carrot"]'); await tap('[data-item="carrot"]')
     check((await page.$$('#tray .pic')).length === 2, 'two fast taps put two items on the tray')
+    check(await page.$$eval('#tray .pic', (p) => p.every((x) => getComputedStyle(x).animationName === 'dropIn')), 'each add drops every tray item in again')
+    check(await page.$$eval('#bubble [data-part]', (p) => p.length > 0 && p.every((x) => getComputedStyle(x).animationName === 'none')), 'bubble parts do not animate, only the bubble')
     await tap('#clearBtn'); await tap('[data-item="carrot"]')
     await Promise.all([tap('#giveBtn'), tap('#giveBtn').catch(() => {})])
     await wait(400)

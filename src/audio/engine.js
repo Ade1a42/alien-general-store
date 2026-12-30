@@ -3,6 +3,7 @@
 // effect; the music keeps running underneath. The context is injectable so
 // tests can use a fake one.
 export const MASTER_VOLUME = 2.2
+export const MUSIC_VOLUME = 0.7 // the music sits 30 % below the effects (measured on the video)
 const FLOOR = 0.0001 // every envelope is exponential from and to this
 
 export function createEngine({ makeContext = () => new AudioContext() } = {}) {
@@ -22,7 +23,9 @@ export function createEngine({ makeContext = () => new AudioContext() } = {}) {
     const lp = ctx.createBiquadFilter()
     lp.type = 'lowpass'
     lp.frequency.value = 2400
-    lp.connect(master)
+    const level = ctx.createGain()
+    level.gain.value = MUSIC_VOLUME
+    lp.connect(level).connect(master)
     musicBus = lp
     return ctx
   }

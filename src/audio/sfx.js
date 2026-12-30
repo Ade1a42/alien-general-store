@@ -1,4 +1,5 @@
 // Sound recipes measured on the reference (REFERENCE_NOTES section 11).
+import { translate } from '../language/translate.js'
 // Frequencies in Hz, times in s, peaks before the master volume.
 
 export const sfx = {
@@ -52,19 +53,35 @@ export const sfx = {
     a.hiss({ from: 3000, to: 8000, at: at + 0.3, dur: 0.6, peak: 0.04 })
   },
 
-  // Customer voice: syllables in pairs every 0.25 s, each 0.08 s falling to 85 %
-  // of its pitch; 2 to 10 syllables, more for longer orders. Wave and pitch
-  // belong to the customer.
-  voice(a, { syllables, pitch, wave, at = 0.05 }) {
+  // Customer voice: one pair of notes per sign in the bubble, pairs every
+  // 0.25 s, the second note 0.1 s after the first; each note lasts 0.08 s and
+  // falls to 85 % of its pitch. `pairs` are pitch ratios to the customer's
+  // pitch (see TUNE). Wave and pitch belong to the customer.
+  voice(a, { pairs, pitch, wave, at = 0.05 }) {
     const peak = wave === 'square' ? 0.064 : 0.16
-    for (let i = 0; i < syllables; i++) {
-      const pair = Math.floor(i / 2)
-      const t = at + pair * 0.25 + (i % 2) * 0.1
-      const f = pitch * (i % 2 ? 1.12 : 1)
-      a.tone({ type: wave, freq: f, to: f * 0.85, at: t, dur: 0.08, peak })
-    }
+    pairs.forEach((pair, i) => pair.forEach((ratio, j) => {
+      const f = pitch * ratio
+      a.tone({ type: wave, freq: f, to: f * 0.85, at: at + i * 0.25 + j * 0.1, dur: 0.08, peak })
+    }))
   },
 }
 
-// Number of syllables for an order: 2 to 10, longer orders say more.
-export const syllablesFor = (order) => Math.max(2, Math.min(10, 2 * order.length + order.reduce((n, g) => n + g.qty, 0) - 1))
+// The tune of each sign, as ratios to the customer's pitch p (first note,
+// second note). Measured on docs/video/reference_daily_2026-12-30-16-25-00.webm:
+// "and", bottle, flask, cocktail and the numbers. The other words were never
+// heard in a recording: their tunes are guesses (one fixed falling or rising pair each).
+export const TUNE = {
+  and: [1, 0.82],
+  number: { 1: [1.18, 0.98], 2: [0.82, 1.09], 3: [0.92, 1.16] }, // three: 0.938/1.130 and 0.904/1.192 heard
+  word: {
+    bottle: [1, 0.82], flask: [1, 0.82], cocktail: [0.82, 1.09], // measured
+    carrot: [1.09, 0.89], apple: [0.89, 1.09], star: [1.18, 0.92], // guesses
+    pearl: [0.92, 1.12], amethyst: [1.12, 0.89], aquamarine: [0.85, 1.05], // guesses
+    sunflower: [1.05, 0.85], cactus: [0.95, 1.18], bamboo: [1.15, 0.95], // guesses
+  },
+}
+
+// One pair per sign of the order as written: words, number words, "and".
+// A silent "one" has no sign, so no pair.
+export const voicePairs = (order, lang) => translate(order, lang).map((t) =>
+  t.kind === 'joiner' ? TUNE.and : t.kind === 'number' ? TUNE.number[t.qty] : TUNE.word[t.item])

@@ -2,7 +2,8 @@
 import { hash, stream } from '../core/rng.js'
 import { createEngine } from './engine.js'
 import { createMusic } from './music.js'
-import { sfx, syllablesFor } from './sfx.js'
+import { shelfSize } from '../core/progress.js'
+import { sfx, voicePairs } from './sfx.js'
 
 // Customer voice: pitch about 200-500 Hz and sine or square, per customer.
 export function voiceOf(seed, customer) {
@@ -21,18 +22,22 @@ export function createSound(options) {
         case 'added': sfx.press(audio); break
         case 'served':
           sfx.success(audio)
+          // the new-item sound comes 1.1 s after the Give that unlocks items (measured on the video)
+          if (shelfSize(state.run.served) > state.run.shelf.length) sfx.unlock(audio, 1.1)
           if (e.vip) { vipBanner = true; sfx.banner(audio, 0.15) }
           break
         case 'mistake': sfx.mistake(audio); break
         case 'timeout': case 'gameOver': sfx.fail(audio); break
-        case 'unlocked': sfx.unlock(audio, 0.3); break
         case 'titleUp': sfx.banner(audio, vipBanner ? 1.5 : 0.2); break
         case 'rushHour': sfx.banner(audio, 0); break
         case 'bought': sfx.purchase(audio); break
-        case 'used': sfx.powerUp(audio); break
+        case 'used':
+          sfx.powerUp(audio)
+          if (e.ware === 'pass' && shelfSize(state.run.served) > state.run.shelf.length) sfx.unlock(audio, 1.1)
+          break
         case 'orderShown': {
           const run = state.run
-          sfx.voice(audio, { syllables: syllablesFor(run.order), ...voiceOf(run.seed, run.customer) })
+          sfx.voice(audio, { pairs: voicePairs(run.order, run.language), ...voiceOf(run.seed, run.customer) })
           break
         }
         case 'sound': audio.setMuted(!e.on); break

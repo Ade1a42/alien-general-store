@@ -75,7 +75,7 @@ export function createEffects(root, view) {
     const game = $('#game')
     const g = game.getBoundingClientRect()
     const target = $('#customer').getBoundingClientRect()
-    for (const item of view.lastTray ?? []) {
+    for (const [i, item] of (view.lastTray ?? []).entries()) {
       const holder = document.createElement('div')
       holder.innerHTML = item.html
       const clone = holder.firstElementChild
@@ -86,12 +86,13 @@ export function createEffects(root, view) {
       game.appendChild(clone)
       const dx = target.left - g.left + target.width / 2 - item.left - item.width / 2
       const dy = target.top - g.top + 89 - item.top - item.width / 2
+      clone.style.transitionDelay = `${i * 0.06}s` // left to right, each 0.06 s after the one before
       void clone.offsetWidth // start the transition on the next frame
       requestAnimationFrame(() => {
         clone.style.transform = `translate(${dx}px, ${dy}px) scale(.4)`
         clone.style.opacity = '0'
       })
-      later(450, () => clone.remove())
+      later(450 + i * 60, () => clone.remove())
     }
   }
 

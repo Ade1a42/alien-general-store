@@ -1,7 +1,7 @@
 // Background loop (REFERENCE_NOTES section 11): a chord every 3 s, Fmaj7 Em7
 // Dm7 Cmaj7, four triangles with a 0.6 s attack lasting 3.15 s, a sine bass, a
-// quiet sine melody and a hi-hat. The melody rule of the reference is unknown;
-// ours picks chord tones an octave up.
+// quiet sine melody and a hi-hat. The melody uses C D E G A from C5 to G6, as
+// heard on the video; which note comes when is not known, ours picks at random.
 const CHORDS = [
   { notes: [174.61, 220, 261.63, 329.63], bass: 87.31 }, // Fmaj7
   { notes: [164.81, 196, 246.94, 293.66], bass: 82.41 }, // Em7
@@ -9,6 +9,8 @@ const CHORDS = [
   { notes: [130.81, 164.81, 196, 246.94], bass: 65.41 }, // Cmaj7
 ]
 const BAR = 3
+// C5 D5 E5 G5 A5 C6 D6 E6 G6
+export const MELODY = [523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1174.66, 1318.51, 1567.98]
 
 export function createMusic(audio, { random = Math.random, setTimer = setInterval, clearTimer = clearInterval } = {}) {
   let timer = null
@@ -23,7 +25,7 @@ export function createMusic(audio, { random = Math.random, setTimer = setInterva
     for (let beat = 0; beat < 4; beat++) {
       audio.hiss({ from: 6000, to: 9000, at: rel + beat * 0.75 + 0.375, dur: 0.05, peak: 0.012, bus: 'music' })
       if (random() < 0.55) {
-        const freq = chord.notes[Math.floor(random() * chord.notes.length)] * 2
+        const freq = MELODY[Math.floor(random() * MELODY.length)]
         audio.tone({ type: 'sine', freq, at: rel + beat * 0.75, dur: 0.5, peak: 0.035, attack: 0.02, bus: 'music' })
       }
     }

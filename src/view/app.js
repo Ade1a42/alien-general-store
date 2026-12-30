@@ -173,7 +173,7 @@ export function mountApp(root, { dispatch, getExtra }) {
         return { html: pic.outerHTML, left: r.left - g.left, top: r.top - g.top, width: r.width }
       })
       $('#tray').innerHTML = tray.length
-        ? tray.map((id, i) => itemSvg(id, 30, sold ? 'sold' : i === tray.length - 1 ? 'drop' : '')).join('')
+        ? tray.map((id, i) => itemSvg(id, 30, sold ? 'sold' : 'drop')).join('')
         : `<span class="placeholder">${t(L, 'tapItems')}</span>`
     }
     $('#giveBtn').disabled = !giveEnabled(state)

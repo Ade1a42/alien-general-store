@@ -95,6 +95,33 @@ down. The flying copy lasts 0.4 s and the sparks stay 0.88 s. Ours now does the 
 }
 
 md += `
+## Measured on the video (docs/video/reference_daily_2026-12-30-16-25-00.webm, not in the repository)
+
+The recording's sound was decoded in Chrome; every note of each customer's voice was found from
+the known rhythm (pairs every 0.25 s, the second note 0.1 s later) and its pitch measured (YIN).
+Ratios are to the customer's pitch p, the first note.
+
+| Sign | Heard (customer: pair) | Ours |
+| --- | --- | --- |
+| bottle | c1 1.000/0.815, c3 1.000/0.829, c4 1.000/0.807, c5 0.999/0.819 | p, 0.82p |
+| flask | c2 1.000/0.793, c5 1.000/0.845, c7 1.000/0.800 | p, 0.82p |
+| "and" | c4 0.966/0.808, c5 0.999/0.819, c7 0.972/0.796 | p, 0.82p |
+| cocktail | c8 first pair, the pair's ratio 1.327 (0.82 → 1.09) | 0.82p, 1.09p |
+| one | c1 1.164/0.939, c2 1.194/1.022, c4 1.168/0.989, c5 1.183/1.000, c6 1.196/1.006 | 1.18p, 0.98p |
+| two | c3 0.827/1.141, c5 0.833/1.092, c8 (0.82 → 1.09) | 0.82p, 1.09p |
+| three | c7 0.938/1.130, c6 0.904/1.192 | 0.92p, 1.16p (the average) |
+| carrot, apple, star, gems, plants | never heard | guesses: one fixed falling or rising pair each (\`TUNE\` in src/audio/sfx.js) |
+
+So one kind with "one" written is 4 notes and two kinds 10 notes; a silent "one" has no notes.
+Also from the video: the bubble alone scales and fades in (the sign parts do not move); every tray
+item drops in again on each add; on Give the items fly left to right 0.06 s apart; menu buttons
+(Open Shop, New language, Open again) move down 2 px while pressed, the language and sound pills do
+not, a held shelf item shrinks to 92 %; the music is 30 % quieter than the effects and its melody
+uses C D E G A from C5 to G6 (which note comes when is not known, ours picks at random); the new-item
+sound plays 1.1 s after the Give that unlocks items.
+`
+
+md += `
 Other animations use the measured durations and easings from docs/REFERENCE_NOTES.md section 10
 (customer 0.3 s, bubble 0.2 s, sign parts 0.45 s, breathing 3.6 s, blink 4 s, item press 0.25 s,
 tray drop 0.22 s, fly 0.45 s, "+N" 1 s, combo 0.35 s, shake 0.3 s, sparks 0.8 s, flash 0.5 s,
@@ -136,7 +163,9 @@ lamp 3.2 s). They were not compared frame by frame.
 | 13 | Gem and plant signs in the comparison | not visible in the captured moments | placeholders (bracket, peak) | Never shown before results |
 | 14 | Peak placed around the shape | not seen in 76 languages | a bowed roof over the shape | Not observed |
 | 15 | Fly of the sold item | ends at about 0.4 s | ends within one frame; the path's easing is estimated | Path not compared point by point |
-| 16 | Sounds | its recipes | synthesised from the measured recipes (docs/REFERENCE_NOTES.md section 11) | Not compared with a recording (docs/FIX_LIST.md 29 needs recordings of both) |
+| 16 | Sounds | its recipes | synthesised from the measured recipes (docs/REFERENCE_NOTES.md section 11); voice tunes, music level and melody notes and the new-item timing checked on the video | Other effects not yet compared with the recording |
+| 17 | Voice of carrot, apple, star, gems, plants | never heard | guessed tunes | Not in the recording |
+| 18 | Melody order | its own rule | random notes from C D E G A, C5–G6 | Rule not measurable |
 | 10 | Hidden elements | \`#notebook\`, \`#receipt\`, \`#tier\`, \`#subtitle\` exist but never showed | Not built | Never visible in any captured state |
 | 11 | Recordings | Screen video with system sound required (TEST.md 5) | Not recorded here | Needs a person recording the screen |
 

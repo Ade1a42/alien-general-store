@@ -1,16 +1,16 @@
 {
  "reference": {
-  "scoreStarts": 13,
-  "scoreEnds": 297,
-  "customerLeaves": 1106,
-  "nextCustomer": 1410,
-  "bubbleShows": 1662
+  "scoreStarts": 11,
+  "scoreEnds": 295,
+  "customerLeaves": 1107,
+  "nextCustomer": 1409,
+  "bubbleShows": 1661
  },
  "ours": {
-  "scoreStarts": 13,
-  "scoreEnds": 264,
-  "customerLeaves": 1114,
-  "nextCustomer": 1430,
-  "bubbleShows": 1664
+  "scoreStarts": 12,
+  "scoreEnds": 295,
+  "customerLeaves": 1112,
+  "nextCustomer": 1428,
+  "bubbleShows": 1662
  }
 }
