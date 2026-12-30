@@ -11,7 +11,7 @@ export function play({ seed = CONTROL_SEED, mode = 'daily', state } = {}) {
   let s = state ?? initialState()
   const events = []
   const send = (action) => {
-    const out = update(s, { ...action, t })
+    const out = update(s, { t, ...action })
     s = out.state
     events.push(...out.events)
     return out.events

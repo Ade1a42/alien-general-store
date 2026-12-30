@@ -1,14 +1,16 @@
-import { MAX_TRAY, TIMING } from './config.js'
+import { LIVES, MAX_TRAY, TIMING, TITLES } from './config.js'
+import { cannotBuy, priceOf } from './merchant.js'
 import { makeOrder } from './orders.js'
+import { isVip, patienceMs, shelfSize, speedPoints, titleIndex } from './progress.js'
 import { stream } from './rng.js'
 import { orderPoints } from './score.js'
-import { createRun, giveEnabled } from './state.js'
-import { partKeys } from '../language/translate.js'
+import { createRun, giveEnabled, patienceLeft } from './state.js'
 import { feedback, matches } from './validate.js'
+import { partKeys } from '../language/translate.js'
 
 // update(state, action) -> { state, events }. Pure: the old state is never changed.
 // Every action carries the clock time `t` (ms); due transitions run first, so a
-// late press can never beat a transition that should already have happened.
+// late press can never beat a deadline that has already passed.
 export function update(state, action) {
   const s = structuredClone(state)
   const events = []
@@ -51,27 +53,58 @@ export function update(state, action) {
       break
     }
 
+    case 'buy': {
+      if (run?.phase !== 'merchant' || cannotBuy(run, action.ware)) break
+      const price = priceOf(action.ware, run.bought[action.ware])
+      run.score -= price
+      run.bought[action.ware] += 1
+      if (action.ware === 'potion') run.lives = Math.min(LIVES, run.lives + 1)
+      else run.owned[action.ware] += 1
+      emit('bought', t, { ware: action.ware, price })
+      break
+    }
+
+    case 'leaveShop':
+      if (run?.phase !== 'merchant') break
+      s.screen = 'shop'
+      emit('shopClosed', t)
+      nextCustomer(run, t, emit)
+      break
+
+    case 'use':
+      if (run?.phase !== 'waiting') break
+      useWare(s, action.ware, t, emit)
+      break
+
     default:
       throw new Error(`unknown action ${action.type}`)
   }
   return { state: s, events }
 }
 
-// Runs every timed transition that is due at time `t`.
+// Runs every timed transition that is due at time `t`, in time order.
 function advance(s, t, emit) {
-  while (s.run && s.run.at !== null && s.run.at <= t) {
+  for (;;) {
     const run = s.run
-    const at = run.at
+    if (!run) return
+    const deadline = run.phase === 'waiting' && run.patience ? run.patience.deadline : Infinity
+    const at = run.at ?? Infinity
+    const due = Math.min(at, deadline)
+    if (due > t) return
+    if (deadline <= at) { timeout(s, deadline, emit); continue }
     run.at = null
     if (run.phase === 'entering') {
       run.phase = 'waiting'
-      emit('orderShown', at, { order: run.order })
-    } else if (run.phase === 'served') {
+      const total = patienceMs(run.customer, run.order.length)
+      run.patience = total ? { total, deadline: at + total } : null
+      emit('orderShown', at, { order: run.order, patience: total })
+    } else if (['served', 'timeout', 'passed'].includes(run.phase)) {
       run.phase = 'leaving'
       run.at = run.leftAt
       emit('customerLeave', at)
     } else if (run.phase === 'leaving') {
-      nextCustomer(run, at, emit)
+      if (isVip(run.customer)) openShop(s, at, emit)
+      else nextCustomer(run, at, emit)
     } else if (run.phase === 'closing') {
       finish(s, at, emit)
     }
@@ -86,25 +119,44 @@ function nextCustomer(run, t, emit) {
   run.tray = []
   run.feedback = null
   run.retried = false
+  run.magnified = false
+  run.patience = null
   run.phase = 'entering'
   run.at = t + TIMING.bubble
-  emit('customerEnter', t, { customer: run.customer })
+  emit('customerEnter', t, { customer: run.customer, vip: isVip(run.customer) })
+}
+
+// The customer leaves after a success, timeout or pass; the next one (or the
+// merchant after every 10th customer) follows on the measured schedule.
+function depart(run, phase, t) {
+  run.phase = phase
+  run.at = t + TIMING.leave
+  run.leftAt = t + TIMING.next
+}
+
+function openShop(s, t, emit) {
+  s.run.phase = 'merchant'
+  s.screen = 'merchant'
+  emit('shopOpened', t)
 }
 
 function succeed(s, tray, t, emit) {
   const run = s.run
   run.combo += 1
-  const points = orderPoints({ kinds: run.order.length, combo: run.combo })
+  const left = patienceLeft(run, t)
+  const points = orderPoints({
+    kinds: run.order.length,
+    combo: run.combo,
+    speed: left === null ? 0 : speedPoints(left),
+    vip: isVip(run.customer),
+  })
   run.score += points
   run.earned += points
-  run.served += 1
-  run.feedback = null
   run.history.push(run.retried ? 'retry' : 'first')
-  for (const g of run.order) for (const k of partKeys(g.item)) if (!run.known.includes(k)) run.known.push(k)
-  run.phase = 'served'
-  run.at = t + TIMING.leave
-  run.leftAt = t + TIMING.next
-  emit('served', t, { points, combo: run.combo, tray, served: run.served })
+  learn(run)
+  depart(run, 'served', t)
+  emit('served', t, { points, combo: run.combo, tray, vip: isVip(run.customer) })
+  countServed(run, t, emit)
 }
 
 function fail(s, tray, t, emit) {
@@ -112,34 +164,124 @@ function fail(s, tray, t, emit) {
   run.lives -= 1
   run.combo = 0
   run.feedback = feedback(run.order, tray)
-  if (!run.retried) run.missed.push({ customer: run.customer, order: structuredClone(run.order) })
+  markMissed(run)
   run.retried = true
   if (run.lives > 0) {
     emit('mistake', t, { tray, feedback: run.feedback, lives: run.lives })
     return
   }
   run.history.push('lost')
+  close(run, t)
+  emit('gameOver', t, { tray, feedback: run.feedback, cause: 'mistake' })
+}
+
+function timeout(s, t, emit) {
+  const run = s.run
+  run.lives -= 1
+  run.combo = 0
+  run.tray = []
+  run.patience = null
+  markMissed(run)
+  run.history.push('lost')
+  if (run.lives > 0) {
+    depart(run, 'timeout', t)
+    emit('timeout', t, { lives: run.lives })
+    return
+  }
+  close(run, t)
+  emit('gameOver', t, { cause: 'timeout' })
+}
+
+function useWare(s, ware, t, emit) {
+  const run = s.run
+  if (ware === 'magnifier') {
+    if (run.magnified) return // a second Magnifier on the same order is not used up
+    if (!run.owned.magnifier) return
+    run.owned.magnifier -= 1
+    run.magnified = true
+  } else if (ware === 'hourglass') {
+    if (!run.owned.hourglass || !run.patience) return
+    run.owned.hourglass -= 1
+    run.patience.deadline = t + run.patience.total
+  } else if (ware === 'pass') {
+    if (!run.owned.pass) return
+    run.owned.pass -= 1
+    run.tray = []
+    run.history.push(run.retried ? 'retry' : 'first')
+    learn(run)
+    depart(run, 'passed', t)
+    emit('used', t, { ware })
+    countServed(run, t, emit)
+    return
+  } else return
+  emit('used', t, { ware })
+}
+
+// Served customers (and passes) drive unlocks and titles.
+function countServed(run, t, emit) {
+  run.served += 1
+  const size = shelfSize(run.served)
+  if (size > run.shelf.length) {
+    const added = run.language.itemOrder.slice(run.shelf.length, size)
+    run.shelf = run.language.itemOrder.slice(0, size)
+    run.newItems = added
+    // the board gets the first item of every newly unlocked category
+    for (const item of added) {
+      const order = run.language.itemOrder
+      const first = order[Math.floor(order.indexOf(item) / 3) * 3]
+      if (!run.clues.includes(first)) run.clues.push(first)
+    }
+    emit('unlocked', t, { items: added })
+  }
+  const title = titleIndex(run.served)
+  if (title > run.title) {
+    run.title = title
+    emit('titleUp', t, { title: TITLES[title].id })
+  }
+}
+
+function learn(run) {
+  for (const g of run.order) for (const k of partKeys(g.item)) if (!run.known.includes(k)) run.known.push(k)
+}
+
+function markMissed(run) {
+  if (!run.retried && !run.missed.some((m) => m.customer === run.customer)) {
+    run.missed.push({ customer: run.customer, order: structuredClone(run.order) })
+  }
+}
+
+function close(run, t) {
+  run.tray = []
+  run.patience = null
   run.phase = 'closing'
   run.at = t + TIMING.closing
-  emit('gameOver', t, { tray, feedback: run.feedback })
 }
 
 function finish(s, t, emit) {
   const run = s.run
-  const previousBest = s.profile.best || 0
-  const newBest = run.served > previousBest
-  s.profile = { ...s.profile, best: Math.max(previousBest, run.served) }
+  const p = structuredClone(s.profile)
+  const lang = p.languages[run.languageId] ?? { best: 0, runs: 0 }
+  const newBest = run.served > lang.best
+  const newTitle = run.title > p.bestTitle
   run.results = {
     served: run.served,
     earned: run.earned,
-    best: s.profile.best,
+    title: run.title,
+    newTitle,
+    best: Math.max(lang.best, run.served),
     newBest,
-    missingForBest: newBest ? 0 : previousBest - run.served,
-    history: run.history.slice(),
+    missingForBest: newBest ? 0 : lang.best - run.served,
+    mode: run.mode,
+    languageId: run.languageId,
+    history: run.mode === 'daily' ? run.history.slice() : null,
     missed: structuredClone(run.missed),
   }
+  p.languages[run.languageId] = { best: Math.max(lang.best, run.served), runs: lang.runs + 1 }
+  p.best = Math.max(p.best, run.served)
+  p.bestTitle = Math.max(p.bestTitle, run.title)
+  s.profile = p
   run.phase = 'over'
   s.screen = 'results'
   emit('results', t, { results: run.results })
-  emit('profileChanged', t, { profile: s.profile })
+  emit('profileChanged', t, { profile: p })
 }

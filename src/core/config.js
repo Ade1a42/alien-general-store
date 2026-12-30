@@ -27,3 +27,35 @@ export const KIND_BANDS = [
   { upTo: 40, weights: { 1: 10, 2: 16, 3: 8 } },
   { upTo: Infinity, weights: { 2: 4, 3: 6 } },
 ]
+
+export const VIP_EVERY = 10
+export const PATIENCE_FROM = 6 // first customer with a patience bar
+
+// Shelf size by customers served; each step after the first completes a category.
+export const SHELF_STEPS = [
+  { served: 0, items: 2 },
+  { served: 6, items: 3 },
+  { served: 10, items: 6 },
+  { served: 17, items: 9 },
+  { served: 40, items: 12 },
+]
+export const SHELF_PAGE = 6 // items per shelf page (2 rows of 3)
+
+// Title ladder by customers served (a Pass counts as served).
+export const TITLES = [
+  { id: 'trainee', served: 0 },
+  { id: 'cashier', served: 8 },
+  { id: 'sharpEyed', served: 18 },
+  { id: 'interpreter', served: 30 },
+  { id: 'manager', served: 45 },
+  { id: 'legendary', served: 65 },
+]
+
+// Merchant wares: first price; each purchase makes the next one x1.5, rounded half up.
+export const WARES = {
+  magnifier: 50, // draws the items above the words of this order
+  hourglass: 30, // refills the patience bar
+  pass: 120, // the customer leaves: no points, combo kept, counts as served
+  potion: 80, // +1 heart at once; not sold at full hearts
+}
+export const PRICE_GROWTH = 1.5
