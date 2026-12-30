@@ -46,6 +46,14 @@ try {
     await tap('[data-item="carrot"]'); await tap('#giveBtn')
     await wait(150)
     check((await bubbleInks()).join() === '#2f8f4e', `right answer: the whole order turns green (${await bubbleInks()})`)
+    const afterSale = await page.evaluate(() => ({
+      placeholder: !!document.querySelector('#tray .placeholder'),
+      hidden: [...document.querySelectorAll('#tray .pic')].every((p) => getComputedStyle(p).visibility === 'hidden'),
+      give: getComputedStyle(document.querySelector('#giveBtn')).opacity,
+      edges: [getComputedStyle(document.querySelector('#trayBar')).borderTopWidth, getComputedStyle(document.querySelector('#shelf')).borderTopWidth].join(),
+    }))
+    check(!afterSale.placeholder && afterSale.hidden && afterSale.give === '1', 'right answer: sold item hidden on the tray, no "Tap items", Give stays bright')
+    check(afterSale.edges === '3px,8px', 'wooden edges: tray 3 px, shelf 8 px')
     await wait(1650)
     await serve(['apple'])
     await serve(['carrot', 'carrot'])

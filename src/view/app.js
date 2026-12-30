@@ -8,7 +8,7 @@ import { squaresText } from '../core/results.js'
 import { giveEnabled, patienceLeft } from '../core/state.js'
 import { t } from '../i18n/index.js'
 import { translate } from '../language/translate.js'
-import { customerSvg, lookOf } from './art/customer.js'
+import { customerSvg, eyeColour, lookOf } from './art/customer.js'
 import { itemSvg } from './art/items.js'
 import { WARE_ICON, backShelves, badge, coin, lantern, titleColour } from './art/scene.js'
 import { createEffects } from './effects.js'
@@ -134,7 +134,9 @@ export function mountApp(root, { dispatch, getExtra }) {
       const tt = $('#board .title'); if (tt) tt.textContent = t(L, 'wordOfDay')
     }
     if (run && changed('customer', [run.seed, run.customer, view.mood])) {
-      $('#customerArt').innerHTML = customerSvg(lookOf(run.seed, run.customer, isVip(run.customer)), view.mood)
+      const look = lookOf(run.seed, run.customer, isVip(run.customer))
+      $('#customerArt').innerHTML = customerSvg(look, view.mood)
+      $('#confused').style.color = eyeColour(look)
       $('#customer').classList.toggle('vip', isVip(run.customer))
     }
     if (run) {
@@ -158,8 +160,11 @@ export function mountApp(root, { dispatch, getExtra }) {
     }
 
     // tray and power-ups
-    if (changed('tray', [run?.tray, L])) {
-      const tray = run?.tray ?? []
+    // after a sale the sold items stay on the tray until the next customer
+    for (const e of events) if (e.type === 'served') view.sold = e.tray
+    const sold = run && ['served', 'leaving'].includes(run.phase) ? view.sold : null
+    if (changed('tray', [sold ?? run?.tray, !!sold, L])) {
+      const tray = sold ?? run?.tray ?? []
       // keep the old items and where they were, so a sale can fly them to the customer
       const g = $('#game').getBoundingClientRect()
       view.lastTray = [...root.querySelectorAll('#tray .pic')].map((pic) => {
@@ -167,10 +172,11 @@ export function mountApp(root, { dispatch, getExtra }) {
         return { html: pic.outerHTML, left: r.left - g.left, top: r.top - g.top, width: r.width }
       })
       $('#tray').innerHTML = tray.length
-        ? tray.map((id, i) => itemSvg(id, 30, `class="pic${i && tray[i - 1] === id ? ' same' : ''}${i === tray.length - 1 ? ' drop' : ''}"`)).join('')
+        ? tray.map((id, i) => itemSvg(id, 30, sold ? 'sold' : i === tray.length - 1 ? 'drop' : '')).join('')
         : `<span class="placeholder">${t(L, 'tapItems')}</span>`
     }
     $('#giveBtn').disabled = !giveEnabled(state)
+    $('#giveBtn').classList.toggle('sold', !!sold?.length)
     if (changed('owned', [run?.owned])) {
       $('#itemBar').innerHTML = run ? ['magnifier', 'hourglass', 'pass'].filter((w) => run.owned[w])
         .map((w) => `<button class="chip" data-use="${w}">${WARE_ICON[w]()}${run.owned[w]}</button>`).join('') : ''

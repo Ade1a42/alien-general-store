@@ -1,9 +1,10 @@
 // Our own small drawings: shop shelves, lantern, coin, title badges, ware icons.
 
+// Boards at y 196 and 262 of the 480 x 720 window (svg top 145), as measured.
 export const backShelves = () => `<svg id="backShelves" viewBox="0 0 420 150" width="420" height="150">
-  <rect x="10" y="62" width="400" height="6" fill="#3a2818"/><rect x="10" y="132" width="400" height="6" fill="#3a2818"/>
-  ${[[40, 34, 16, 28, '#5a3a6a'], [62, 40, 12, 22, '#2e6a5a'], [300, 30, 18, 32, '#6a4a2a'], [330, 40, 14, 22, '#3a4a7a'],
-    [20, 104, 18, 28, '#3a4a6a'], [48, 98, 16, 34, '#6a5a2a'], [290, 102, 18, 30, '#3a6a4a'], [320, 108, 14, 24, '#6a3a4a'], [370, 98, 20, 34, '#4a3a7a']]
+  <rect x="10" y="51" width="400" height="6" fill="#3a2818"/><rect x="10" y="117" width="400" height="6" fill="#3a2818"/>
+  ${[[40, 23, 16, 28, '#5a3a6a'], [62, 29, 12, 22, '#2e6a5a'], [300, 19, 18, 32, '#6a4a2a'], [330, 29, 14, 22, '#3a4a7a'],
+    [20, 89, 18, 28, '#3a4a6a'], [48, 83, 16, 34, '#6a5a2a'], [290, 87, 18, 30, '#3a6a4a'], [320, 93, 14, 24, '#6a3a4a'], [370, 83, 20, 34, '#4a3a7a']]
     .map(([x, y, w, h, c]) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4" fill="${c}"/>`).join('')}
 </svg>`
 

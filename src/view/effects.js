@@ -44,16 +44,21 @@ export function createEffects(root, view) {
     })
   }
 
+  // 14 small sparks burst from the customer's head when the item arrives
+  // (0.38 s after Give) and shrink as they spread, 0.8 s.
   function sparks() {
-    const box = $('#sparks')
-    box.innerHTML = Array.from({ length: 12 }, (_, i) => {
-      const a = (i / 12) * Math.PI * 2, d = 50 + (i % 3) * 18
-      return `<i style="--dx:${Math.round(Math.cos(a) * d)}px;--dy:${Math.round(Math.sin(a) * d)}px"></i>`
-    }).join('')
-    later(800, () => { box.innerHTML = '' })
+    later(380, () => {
+      const box = $('#sparks')
+      box.innerHTML = Array.from({ length: 14 }, (_, i) => {
+        const a = (i / 14) * Math.PI * 2 + (i % 2) * 0.2, d = 45 + ((i * 37) % 55)
+        return `<i style="--dx:${Math.round(Math.cos(a) * d)}px;--dy:${Math.round(Math.sin(a) * d)}px"></i>`
+      }).join('')
+      later(800, () => { box.innerHTML = '' })
+    })
   }
 
-  // Tray items fly to the customer, shrink to 40 % and fade (0.45 s).
+  // Copies of the tray items fly to the customer's eyes, shrink to 40 % and fade (0.45 s);
+  // the items themselves stay on the tray until the next customer.
   function flyToCustomer() {
     const game = $('#game')
     const g = game.getBoundingClientRect()
@@ -63,12 +68,12 @@ export function createEffects(root, view) {
       holder.innerHTML = item.html
       const clone = holder.firstElementChild
       clone.classList.add('flyer')
-      clone.classList.remove('drop', 'same')
+      clone.classList.remove('drop')
       clone.style.left = `${item.left}px`
       clone.style.top = `${item.top}px`
       game.appendChild(clone)
       const dx = target.left - g.left + target.width / 2 - item.left - item.width / 2
-      const dy = target.top - g.top + 60 - item.top
+      const dy = target.top - g.top + 89 - item.top - item.width / 2
       requestAnimationFrame(() => requestAnimationFrame(() => {
         clone.style.transform = `translate(${dx}px, ${dy}px) scale(.4)`
         clone.style.opacity = '0'

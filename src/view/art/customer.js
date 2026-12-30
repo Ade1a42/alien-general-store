@@ -33,28 +33,52 @@ const TOP_ART = {
   none: () => '',
 }
 
+// Mixes two #rrggbb colours: k = 0 gives a, 1 gives b.
+function mix(a, b, k) {
+  const ch = (c, i) => parseInt(c.slice(1 + i * 2, 3 + i * 2), 16)
+  return '#' + [0, 1, 2].map((i) => Math.round(ch(a, i) + (ch(b, i) - ch(a, i)) * k).toString(16).padStart(2, '0')).join('')
+}
+
+export const eyeColour = (look) => (look.vip ? '#ffd060' : look.pupil)
+
+// Sizes measured on the reference at 480 x 720 (the svg sits at x 150, y 181):
+// head top y 40, body 108 wide at the bottom, pointed eye band centred at
+// (90, 93) and 70 x 28, eyes 25 apart (18 for three) with radius 4.5, mouth at y 155.
+const EYE_Y = 93
+const SPACING = { 1: 0, 2: 25, 3: 18 }
+
 // mood: 'idle' | 'happy' | 'confused' | 'angry'
 export function customerSvg(look, mood = 'idle') {
   const [light, dark] = look.robe
   const id = `robe${Math.random().toString(36).slice(2, 8)}`
-  const spacing = 20
-  const xs = Array.from({ length: look.eyes }, (_, i) => 90 + (i - (look.eyes - 1) / 2) * spacing)
+  const eye = eyeColour(look)
+  const xs = Array.from({ length: look.eyes }, (_, i) => 90 + (i - (look.eyes - 1) / 2) * SPACING[look.eyes])
   const eyes = mood === 'happy'
-    ? xs.map((x) => `<path d="M${x - 6} 106 Q${x} 96 ${x + 6} 106" stroke="${look.vip ? '#ffd060' : look.pupil}" stroke-width="4" fill="none" stroke-linecap="round"/>`).join('')
+    ? xs.map((x) => `<path d="M${x - 5} ${EYE_Y + 3} Q${x} ${EYE_Y - 5} ${x + 5} ${EYE_Y + 3}" stroke="${eye}" stroke-width="3.5" fill="none" stroke-linecap="round"/>`).join('')
     : mood === 'angry'
-      ? `<path d="M74 96 L86 102 L74 108 M106 96 L94 102 L106 108" stroke="#ff6a7a" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`
-      : xs.map((x) => `<circle cx="${x}" cy="102" r="${look.eyes === 1 ? 7 : 6}" fill="${look.vip ? '#ffd060' : look.pupil}"/>`).join('')
+      ? `<path d="M76 ${EYE_Y - 6} L86 ${EYE_Y} L76 ${EYE_Y + 6} M104 ${EYE_Y - 6} L94 ${EYE_Y} L104 ${EYE_Y + 6}" stroke="#ff6a7a" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`
+      : xs.map((x) => `<circle cx="${x}" cy="${EYE_Y}" r="${look.eyes === 1 ? 6 : 4.5}" fill="${eye}"/>`).join('')
+  // a clear, light mouth line
+  const ink = mix(light, '#fff4dc', 0.5)
   const mouth = look.mouth === 'zigzag'
-    ? `<path d="M70 140 L80 132 L90 140 L100 132 L110 140" stroke="${light}" stroke-width="3" fill="none" stroke-linejoin="round" opacity=".9"/>`
-    : `<path d="M68 138 Q79 128 90 136 Q101 144 112 134" stroke="${light}" stroke-width="3" fill="none" opacity=".9"/>`
+    ? `<path d="M64 158 L74 151 L84 158 L94 151 L104 158 L114 151" stroke="${ink}" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"/>`
+    : `<path d="M63 154 Q76 146 90 154 Q104 162 117 152" stroke="${ink}" stroke-width="3" fill="none" stroke-linecap="round"/>`
+  // warm lamp light on the hood, the robe darkening towards the floor and the sides
   return `<svg viewBox="0 0 180 200" width="180" height="200" class="body">
-    <defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="${dark}"/><stop offset=".45" stop-color="${light}"/><stop offset="1" stop-color="${dark}"/></linearGradient></defs>
-    ${TOP_ART[look.top](light, look.pupil)}
-    <path d="M44 200 C42 126 58 66 90 62 C122 66 138 126 136 200 Z" fill="url(#${id})"/>
-    <path d="M52 192 C50 134 62 80 86 68" stroke="#f3d9a0" stroke-width="2.5" fill="none" opacity=".45"/>
-    <path d="M70 150 L66 200 M90 150 L90 200 M110 150 L114 200" stroke="${dark}" stroke-width="3" opacity=".5"/>
-    <g class="eyes"><ellipse cx="90" cy="102" rx="34" ry="14" fill="#0b0810"/>${eyes}</g>
+    <defs>
+      <linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="${mix(light, '#ffb070', 0.35)}"/><stop offset=".3" stop-color="${light}"/>
+        <stop offset=".75" stop-color="${mix(light, dark, 0.6)}"/><stop offset="1" stop-color="${dark}"/></linearGradient>
+      <linearGradient id="${id}s" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stop-color="#000" stop-opacity=".35"/><stop offset=".3" stop-color="#000" stop-opacity="0"/>
+        <stop offset=".7" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".35"/></linearGradient>
+    </defs>
+    <g transform="translate(0 -22)">${TOP_ART[look.top](light, look.pupil)}</g>
+    <path d="M36 200 C34 118 52 42 90 40 C128 42 146 118 144 200 Z" fill="url(#${id})"/>
+    <path d="M36 200 C34 118 52 42 90 40 C128 42 146 118 144 200 Z" fill="url(#${id}s)"/>
+    <path d="M45 190 C43 126 58 54 84 45" stroke="#f3d9a0" stroke-width="2.5" fill="none" opacity=".45"/>
+    <path d="M70 168 L66 200 M90 168 L90 200 M110 168 L114 200" stroke="${dark}" stroke-width="3" opacity=".5"/>
+    <g class="eyes"><path d="M55 ${EYE_Y} Q90 ${EYE_Y - 28} 125 ${EYE_Y} Q90 ${EYE_Y + 28} 55 ${EYE_Y} Z" fill="#0b0810"/>${eyes}</g>
     ${mouth}
   </svg>`
 }

@@ -72,7 +72,7 @@ const DRAW = {
     <path d="M23 13 Q30 9 35 11 Q29 14 23 13 Z M17 22 Q10 18 5 20 Q11 23 17 22 Z" fill="#4fbf4a"/>`,
 }
 
-export function itemSvg(id, size = 40, extra = '') {
+export function itemSvg(id, size = 40, classes = '') {
   const g = `i${id}${++uid}`
-  return `<svg class="pic" viewBox="0 0 40 40" width="${size}" height="${size}" data-item-pic="${id}" ${extra}>${DRAW[id](g)}</svg>`
+  return `<svg class="pic${classes ? ` ${classes}` : ''}" viewBox="0 0 40 40" width="${size}" height="${size}" data-item-pic="${id}">${DRAW[id](g)}</svg>`
 }
