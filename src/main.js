@@ -6,7 +6,7 @@ import { dailySeed, dayKey, randomSeed } from './adapters/date.js'
 import { drawShareCard } from './adapters/share.js'
 import { loadProfile, saveProfile } from './adapters/storage.js'
 import { SCENARIOS, applyScenario } from './dev/scenarios.js'
-import { renderPlain, updatePatience } from './view/plain.js'
+import { mountApp } from './view/app.js'
 
 const root = document.querySelector('#app')
 const params = new URLSearchParams(location.search)
@@ -24,40 +24,31 @@ const scenario = SCENARIOS[params.get('scenario')]
 if (scenario) state = applyScenario(state, scenario, now())
 let extra = {}
 
+// Buttons name an action; this turns it into a core action.
+function fromButton(name) {
+  switch (name) {
+    // "Open again" always starts the daily language, also after a new-language run.
+    case 'daily': case 'again': return { type: 'start', mode: 'daily', ...daily(), quantity }
+    case 'new': return { type: 'start', mode: 'new', seed: randomSeed(), quantity }
+    case 'lang': return { type: 'setLang', lang: state.profile.uiLang === 'en' ? 'ko' : 'en' }
+    case 'sound': return { type: 'setSound', on: !state.profile.sound }
+    case 'nativeShare': nativeShare(); return null
+    default: return { type: name } // clear, give, leaveShop, share, back
+  }
+}
+
 function dispatch(action) {
-  const out = update(state, { ...action, t: now() })
+  const a = action.action ? fromButton(action.action) : action
+  if (!a) return
+  const out = update(state, { ...a, t: now() })
   state = out.state
   if (import.meta.env.DEV) window.__state = state // read by browser checks, dev server only
   for (const e of out.events) if (e.type === 'profileChanged') saveProfile(state.profile)
   if (state.screen === 'share' && !extra.shareImage) extra.shareImage = drawShareCard(shareCard(state.run), state.profile.uiLang)
   if (state.screen !== 'share') extra = {}
-  if (out.events.length || action.type !== 'tick') renderPlain(root, state, extra)
-  else updatePatience(root, state) // only the bar moves between events
+  app.render(state)
+  if (out.events.length) app.effects(out.events, state)
 }
-
-// Items react on press, every other button on click (REFERENCE_NOTES section 8).
-root.addEventListener('pointerdown', (e) => {
-  const item = e.target.closest('[data-item]')?.dataset.item
-  if (item) dispatch({ type: 'add', item })
-})
-root.addEventListener('click', (e) => {
-  const buy = e.target.closest('[data-buy]')?.dataset.buy
-  if (buy) dispatch({ type: 'buy', ware: buy })
-  const use = e.target.closest('[data-use]')?.dataset.use
-  if (use) dispatch({ type: 'use', ware: use })
-  const action = e.target.closest('[data-action]')?.dataset.action
-  // "Open again" always starts the daily language, also after a new-language run.
-  if (action === 'daily' || action === 'again') dispatch({ type: 'start', mode: 'daily', ...daily(), quantity })
-  if (action === 'new') dispatch({ type: 'start', mode: 'new', seed: randomSeed(), quantity })
-  if (action === 'clear') dispatch({ type: 'clear' })
-  if (action === 'give') dispatch({ type: 'give' })
-  if (action === 'leaveShop') dispatch({ type: 'leaveShop' })
-  if (action === 'lang') dispatch({ type: 'setLang', lang: state.profile.uiLang === 'en' ? 'ko' : 'en' })
-  if (action === 'sound') dispatch({ type: 'setSound', on: !state.profile.sound })
-  if (action === 'share') dispatch({ type: 'share' })
-  if (action === 'back') dispatch({ type: 'back' })
-  if (action === 'nativeShare') nativeShare()
-})
 
 // The system share sheet, where the browser has one; Save image works everywhere.
 async function nativeShare() {
@@ -68,6 +59,7 @@ async function nativeShare() {
   } catch { /* cancelled or unsupported */ }
 }
 
+const app = mountApp(root, { dispatch, getExtra: () => extra })
+app.render(state)
 const frame = () => { dispatch({ type: 'tick' }); requestAnimationFrame(frame) }
-renderPlain(root, state)
 requestAnimationFrame(frame)

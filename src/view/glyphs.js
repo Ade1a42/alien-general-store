@@ -8,6 +8,7 @@ export const INK = {
   fresh: '#2b2238', // dark: a new part, number words, joiners
   green: '#2f8f4e',
   red: '#d0453f',
+  cream: '#f3ead8', // signs on the dark board
 }
 
 const SHAPES = {
