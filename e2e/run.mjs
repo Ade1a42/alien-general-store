@@ -13,7 +13,9 @@ const check = (ok, what) => {
   if (!ok) failures++
 }
 
-const server = spawn('npx', ['vite', 'preview', '--port', String(PORT), '--strictPort'], { stdio: 'pipe' })
+// start vite directly (not through npx) so killing it really stops the server
+const vite = new URL('../node_modules/vite/bin/vite.js', import.meta.url).pathname
+const server = spawn(process.execPath, [vite, 'preview', '--port', String(PORT), '--strictPort'], { stdio: 'pipe' })
 await new Promise((resolve, reject) => {
   server.stdout.on('data', (d) => { if (String(d).includes(String(PORT))) resolve() })
   server.on('exit', (code) => reject(new Error(`vite preview exited with ${code}`)))

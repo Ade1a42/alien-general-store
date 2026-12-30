@@ -49,8 +49,13 @@ npm run build && npm run e2e
   then **Give**. **Clear** empties the tray. The order of items on the tray does not matter.
 - Three hearts. A wrong answer colours each part green or red, costs a heart and resets the combo;
   the same customer repeats the order. From customer 6 a patience bar runs; faster answers score more.
-- Every 10th customer is a VIP (+30); after every 10th customer the Wandering Merchant sells a
-  Magnifier, Hourglass, Pass and Heart Potion (prices ×1.5 per purchase).
+- Every 10th customer is a VIP (+30); after every 10th customer — also when the VIP ran out of
+  time — the Wandering Merchant sells a Magnifier, Hourglass, Pass and Heart Potion (prices ×1.5
+  per purchase).
+- At customer 31 a "⚡ RUSH HOUR ⚡" banner appears and patience keeps shrinking more slowly.
+- The shelf grows with customers served and turns into pages of 6 (arrows and dots) from 9 items.
+- The results show the history as emoji squares: 🟩 first try, 🌟 VIP on the first try,
+  🟨 after a mistake, 🟥 lost (daily mode).
 - English / Korean interface (top right), sound on/off. Best result, titles, results per language,
   interface language and the sound setting are saved in the browser.
 

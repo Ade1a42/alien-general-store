@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest'
 import { play } from './helpers.js'
 import { TIMING } from '../src/core/config.js'
 import { cannotBuy, priceOf } from '../src/core/merchant.js'
-import { isVip, patienceMs, shelfSize, speedPoints, titleIndex } from '../src/core/progress.js'
+import { isVip, patienceMs, shelfPages, shelfSize, speedPoints, titleIndex } from '../src/core/progress.js'
 
 // Serves the current order right away (fast) and walks to the next customer,
 // closing the merchant when it opens.
@@ -243,5 +243,30 @@ describe('rush hour', () => {
     while (p.run.customer < 31) serve(p)
     expect(p.events.filter((e) => e.type === 'rushHour').map((e) => e.t)).toHaveLength(1)
     expect(p.events.find((e) => e.type === 'rushHour').t).toBe(p.events.findLast((e) => e.type === 'customerEnter' && e.customer === 31).t)
+  })
+})
+
+describe('found by playing the reference', () => {
+  it('the shelf turns into pages already at 9 items (6 per page)', () => {
+    const items = Array.from({ length: 12 }, (_, i) => `i${i}`)
+    expect(shelfPages(items.slice(0, 6)).map((p) => p.length)).toEqual([6])
+    expect(shelfPages(items.slice(0, 9)).map((p) => p.length)).toEqual([6, 3])
+    expect(shelfPages(items).map((p) => p.length)).toEqual([6, 6])
+    const p = play()
+    while (p.run.served < 17) serve(p)
+    p.wait(TIMING.next)
+    expect(shelfPages(p.run.shelf)).toHaveLength(2)
+  })
+
+  it('a VIP served on the first try is a star in the history; after a mistake it is yellow', () => {
+    const p = play()
+    for (let i = 0; i < 9; i++) serve(p)
+    serve(p)
+    expect(p.run.history[9]).toBe('vip')
+    while (p.run.customer < 20) serve(p)
+    p.add(p.run.shelf[0], 6)
+    p.give()
+    serve(p)
+    expect(p.run.history[19]).toBe('retry')
   })
 })

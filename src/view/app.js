@@ -1,9 +1,9 @@
 // The game screen. Built once, then every render updates only what changed, so
 // CSS animations can play. It reads the state and sends actions; it decides no rules.
-import { LIVES, SHELF_PAGE, TITLES, VIP_EVERY } from '../core/config.js'
+import { LIVES, TITLES, VIP_EVERY } from '../core/config.js'
 import { cannotBuy, priceOf } from '../core/merchant.js'
 import { languagesDecoded } from '../core/profile.js'
-import { isVip } from '../core/progress.js'
+import { isVip, shelfPages } from '../core/progress.js'
 import { squaresText } from '../core/results.js'
 import { giveEnabled, patienceLeft } from '../core/state.js'
 import { t } from '../i18n/index.js'
@@ -176,8 +176,7 @@ export function mountApp(root, { dispatch, getExtra }) {
     // shelf
     if (changed('shelf', [run?.shelf, run?.newItems, view.page])) {
       const shelf = run?.shelf ?? []
-      const pages = []
-      for (let i = 0; i < shelf.length; i += SHELF_PAGE) pages.push(shelf.slice(i, i + SHELF_PAGE))
+      const pages = shelfPages(shelf)
       view.page = Math.max(0, Math.min(view.page, pages.length - 1))
       const card = (id) => `<button class="item${run.newItems.includes(id) ? ' new' : ''}" data-item="${id}" aria-label="${id}">${itemSvg(id, 60)}</button>`
       const paged = pages.length > 1

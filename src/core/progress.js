@@ -1,4 +1,4 @@
-import { PATIENCE_FROM, SHELF_STEPS, TITLES, VIP_EVERY } from './config.js'
+import { PATIENCE_FROM, SHELF_PAGE, SHELF_STEPS, TITLES, VIP_EVERY } from './config.js'
 
 // Patience in ms for a customer, or null when there is no bar (REFERENCE_NOTES 5).
 export function patienceMs(customer, kinds) {
@@ -28,4 +28,11 @@ export function titleIndex(served) {
   let index = 0
   TITLES.forEach((title, i) => { if (served >= title.served) index = i })
   return index
+}
+
+// Shelf pages of 6 (2 rows of 3). The reference pages already at 9 items.
+export function shelfPages(shelf) {
+  const pages = []
+  for (let i = 0; i < shelf.length; i += SHELF_PAGE) pages.push(shelf.slice(i, i + SHELF_PAGE))
+  return pages
 }

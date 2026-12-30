@@ -70,6 +70,18 @@ tray drop 0.22 s, fly 0.45 s, "+N" 1 s, combo 0.35 s, shake 0.3 s, sparks 0.8 s,
 banner 1.8 s with VIP +0.15 s / title +0.2 s or +1.5 s, gauge 0.5 s, new item 0.5 s, lantern 4 s,
 lamp 3.2 s). They were not compared frame by frame.
 
+## Found by playing the reference (not in the research docs)
+
+| Finding | Where in our build | Test |
+| --- | --- | --- |
+| "⚡ RUSH HOUR ⚡" banner (KO "⚡ 러시 타임 ⚡") when customer 31 arrives, where patience starts its slower decline | \`rushHour\` event, banner and banner sound | tests/progress.test.js "rush hour" |
+| The merchant comes after every 10th customer, also when the VIP ran out of time | reducer: after the departure of customer 10, 20, … | "the merchant also comes after a VIP timeout" |
+| The shelf turns into pages of 6 already at 9 items (‹ › arrows, dots) | \`shelfPages\`, shelf view | "the shelf turns into pages already at 9 items" |
+| History squares are emoji: 🟩 first try, 🌟 VIP on the first try, 🟨 retry, 🟥 lost | history \`'vip'\`, \`squaresText\` | "a VIP served on the first try is a star" |
+| New shelf items arrive with the next customer, not when the order is served | \`unlockItems\` in \`nextCustomer\` | "new items arrive with the next customer" |
+| Customer 5 always asks 2 B + 1 A, B written first | \`makeOrder\` | tests/core.test.js "teach first" |
+| A wrong item's shared category / shape turns green | \`feedback\` | "colours parts like the reference" |
+
 ## Known differences
 
 | # | Screen / action | Reference | Ours | Why |
